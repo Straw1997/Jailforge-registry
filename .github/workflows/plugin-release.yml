@@ -1,0 +1,64 @@
+name: plugin-release
+
+# 只在 plugin/ 变化时触发，和数据发布分开，避免每天重新发插件版本。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugin/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugin-release
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Read version
+        id: ver
+        run: |
+          V=$(node -p "require('./plugin/package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=plugin-v$V" >> "$GITHUB_OUTPUT"
+
+      - name: Syntax check
+        run: node --check plugin/index.js
+
+      - name: Pack
+        run: |
+          cd plugin
+          npm pack --pack-destination ..
+          ls -la ../*.tgz
+
+      - name: Publish (prerelease so data releases stay "latest")
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          set -e
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::$TAG 已存在，跳过（改 package.json 的 version 才会发新包）"
+            exit 0
+          fi
+          gh release create "$TAG" ./*.tgz \
+            --title "DSH Jailforge $VERSION" \
+            --prerelease \
+            --notes "DSH 插件包。安装：下载 tgz 后在 DSH 的 Plugins 页面添加，或用 plugin_manager 的 install_bundle 指向解压目录。
+
+          **首次使用需要放公钥**（插件 fail-closed，没有公钥会拒绝同步）：
+
+          \`\`\`
+          curl -L https://raw.githubusercontent.com/Straw1997/Jailforge-registry/main/keys/allowed_signers -o ~/.dsh/dsh-jailforge/allowed_signers
+          \`\`\`"

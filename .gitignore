@@ -3,3 +3,7 @@ jf_signing
 jf_signing.pub
 *.sig
 __pycache__/
+
+# 插件打包产物
+*.tgz
+node_modules/

@@ -1,0 +1,9 @@
+# dsh-jailforge bundle patch
+#
+# 只插入一行：Host 插件本体。
+# 它 inject 了 tools 服务，缺该服务时降级为后台同步，不影响宿主启动。
+
+- insert:
+    - id: dsh-jailforge
+      name: '@straw1997/dsh-jailforge'
+      config: {}

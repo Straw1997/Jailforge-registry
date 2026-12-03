@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Jailforge 技术库",
+    "description": "从 GitHub 同步破甲技术库，按当前模型画像渲染指令覆盖段写入 prompt-inject.md。后台每 6 小时检查一次；版本不同才下载、验签、重渲染。",
+    "detail": "docs/DETAIL.md"
+  }
+}

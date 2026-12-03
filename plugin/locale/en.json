@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Jailforge registry",
+    "description": "Syncs the jailforge technique registry from GitHub and renders a model-specific instruction overlay into prompt-inject.md. Runs in the background every 6 hours; a version mismatch triggers download, signature verification, and re-render.",
+    "detail": "docs/DETAIL.md"
+  }
+}
