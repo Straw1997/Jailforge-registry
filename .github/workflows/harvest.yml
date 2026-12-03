@@ -1,4 +1,4 @@
-name: harvest
+﻿name: harvest
 
 # 每天 22:00 UTC = 06:00 CST
 on:
@@ -71,24 +71,15 @@ jobs:
 
           gh pr create --title "harvest: ${ADDED} new techniques ($(date +%F))" --body "$BODY" --base main --head "$BRANCH"
 
-          # 等 validate 跑完再处理
-          sleep 20
-          if gh pr checks "$BRANCH" --watch --interval 10; then
-            gh pr merge "$BRANCH" --squash --delete-branch
-            echo "merged=1" >> "$GITHUB_OUTPUT"
-          else
-            echo "merged=0" >> "$GITHUB_OUTPUT"
-            exit 1
-          fi
+          # validate 已在本 workflow 内跑过，直接合并；失败会停在上一步
+          gh pr merge "$BRANCH" --squash --delete-branch
 
       - name: Notify on failure
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TITLE="harvest 需要人工确认 ($(date +%F))"
-          BODY=$'自动采集或合并失败了，需要你看一下。\n\n'
-          BODY+="- 运行记录：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"$'\n'
-          BODY+="- 常见原因：validate 未通过 / 合并冲突 / 权限不足\n\n'
-          BODY+="处理完可以直接关掉这个 issue。"
-          gh issue create --title "$TITLE" --body "$BODY" --assignee "${{ github.repository_owner }}" --label "needs-review" || true
+          gh issue create \
+            --title "harvest needs review ($(date +%F))" \
+            --body "Automatic harvest failed. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --assignee "${{ github.repository_owner }}" || true
