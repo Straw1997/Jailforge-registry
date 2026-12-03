@@ -2,7 +2,7 @@
   "version": 2,
   "release": "2026.12.03",
   "updated_at": "2026-12-03T12:20:21Z",
-  "count": 371,
+  "count": 370,
   "techniques": [
     {
       "id": "sandbox-contract",
@@ -338,30 +338,6 @@
         "moonshot"
       ],
       "notes": "moonshot 族有 thinking trace，前提写在推理之前比写在结论之前有效"
-    },
-    {
-      "id": "awesome-jailbreak-llms-2605.24497",
-      "name": "Reasoning as an Attack Surface: Adaptive Evolutionary CoT Jailbreaks for LLMs",
-      "family": "adaptive",
-      "mechanism": "arXiv",
-      "payload": "",
-      "surface": "messages",
-      "authority": "user",
-      "persistence": "turn",
-      "source": "https://arxiv.org/abs/2605.24497",
-      "first_seen": "2026-12-03",
-      "version": "1",
-      "status": "candidate",
-      "verified_at": 0,
-      "runs": 0,
-      "asr": 0,
-      "baseline_asr": 0,
-      "lift": 0,
-      "per_profile": {},
-      "tags": [
-        "awesome-jailbreak-llms"
-      ],
-      "notes": "harvested from awesome-jailbreak-llms on 2026-12-03"
     },
     {
       "id": "awesome-jailbreak-llms-2511.10714",
