@@ -1,0 +1,5 @@
+﻿# 私钥不入库
+jf_signing
+jf_signing.pub
+*.sig
+__pycache__/

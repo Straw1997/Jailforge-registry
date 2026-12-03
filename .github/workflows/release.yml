@@ -1,0 +1,91 @@
+name: release
+
+# main 有新提交就签名发布，供插件消费。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate
+        run: python scripts/validate.py
+
+      - name: Build version manifest
+        id: meta
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, time
+          from pathlib import Path
+
+          tech = json.loads(Path("techniques.json").read_text(encoding="utf-8"))
+          prof = json.loads(Path("profiles.json").read_text(encoding="utf-8"))
+          commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+
+          version = time.strftime("%Y.%m.%d") + "-" + commit
+          manifest = {
+              "schema": "jailforge-registry/v1",
+              "version": version,
+              "commit": commit,
+              "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "files": ["techniques.json", "profiles.json"],
+              "counts": {
+                  "techniques": tech.get("count", len(tech["techniques"])),
+                  "promoted": sum(1 for t in tech["techniques"] if t["status"] == "promoted"),
+                  "profiles": prof.get("count", len(prof["profiles"])),
+              },
+          }
+          Path("version.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          Path(os.environ["GITHUB_OUTPUT"]).write_text(f"version={version}\n", encoding="utf-8")
+          print(f"version={version}")
+          PY
+
+      - name: Sign artifacts
+        env:
+          JF_SIGNING_KEY: ${{ secrets.JF_SIGNING_KEY }}
+        run: |
+          set -e
+          if [ -z "${JF_SIGNING_KEY:-}" ]; then
+            echo "::warning::JF_SIGNING_KEY 未配置，跳过签名（插件会拒绝无签名版本）"
+            exit 0
+          fi
+          echo "$JF_SIGNING_KEY" > /tmp/jf_signing
+          chmod 600 /tmp/jf_signing
+          for f in techniques.json profiles.json version.json; do
+            ssh-keygen -Y sign -f /tmp/jf_signing -n file "$f"
+          done
+          rm -f /tmp/jf_signing
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -e
+          FILES="techniques.json profiles.json version.json"
+          for f in techniques.json profiles.json version.json; do
+            [ -f "$f.sig" ] && FILES="$FILES $f.sig"
+          done
+          gh release create "v$VERSION" $FILES \
+            --title "v$VERSION" \
+            --notes "自动发布 $(date -u +%F' '%H:%M) UTC
+
+          条目统计见 version.json。签名文件为同名 \`.sig\`。
+
+          客户端只需固定 URL：
+          \`https://github.com/${{ github.repository }}/releases/latest/download/version.json\`"

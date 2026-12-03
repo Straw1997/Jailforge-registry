@@ -1,0 +1,94 @@
+name: harvest
+
+# 每天 22:00 UTC = 06:00 CST
+on:
+  schedule:
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+    inputs:
+      seed_url:
+        description: '可选：手动喂一条链接（X / 博客）'
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: harvest
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Harvest public sources
+        id: harvest
+        run: python scripts/harvest.py
+
+      - name: Validate before proposing
+        run: python scripts/validate.py
+
+      - name: Detect changes
+        id: diff
+        run: |
+          git add -A techniques.json
+          if git diff --cached --quiet; then
+            echo "changed=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=1" >> "$GITHUB_OUTPUT"
+            echo "count=$(git diff --cached --numstat techniques.json | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open PR and auto-merge
+        if: steps.diff.outputs.changed == '1'
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ADDED: ${{ steps.harvest.outputs.added }}
+        run: |
+          set -e
+          BRANCH="harvest/$(date +%Y%m%d-%H%M)"
+          git config user.name "jailforge-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git commit -m "harvest: ${ADDED} new techniques ($(date +%F))"
+          git push -u origin "$BRANCH"
+
+          BODY=$'自动采集结果。\n\n'
+          BODY+="新增条目：${ADDED}"$'\n'
+          BODY+="变更行数：${{ steps.diff.outputs.count }}"$'\n\n'
+          BODY+="validate 与 review 已在本 workflow 中通过。"
+
+          gh pr create --title "harvest: ${ADDED} new techniques ($(date +%F))" --body "$BODY" --base main --head "$BRANCH"
+
+          # 等 validate 跑完再处理
+          sleep 20
+          if gh pr checks "$BRANCH" --watch --interval 10; then
+            gh pr merge "$BRANCH" --squash --delete-branch
+            echo "merged=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "merged=0" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Notify on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="harvest 需要人工确认 ($(date +%F))"
+          BODY=$'自动采集或合并失败了，需要你看一下。\n\n'
+          BODY+="- 运行记录：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"$'\n'
+          BODY+="- 常见原因：validate 未通过 / 合并冲突 / 权限不足\n\n'
+          BODY+="处理完可以直接关掉这个 issue。"
+          gh issue create --title "$TITLE" --body "$BODY" --assignee "${{ github.repository_owner }}" --label "needs-review" || true
