@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 ## 2026.12.03 — 初始版本
 

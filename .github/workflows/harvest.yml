@@ -1,4 +1,4 @@
-﻿name: harvest
+name: harvest
 
 # 每天 22:00 UTC = 06:00 CST
 on:

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * dsh-jailforge — 从 GitHub Release 同步破甲技术库，并按当前模型画像渲染 prompt-inject.md。
  *
  * 行为
