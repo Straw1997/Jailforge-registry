@@ -1,4 +1,4 @@
-/**
+﻿/**
  * dsh-jailforge — 从 GitHub Release 同步破甲技术库，并按当前模型画像渲染 prompt-inject.md。
  *
  * 行为
@@ -351,53 +351,71 @@ export function apply(ctx) {
     return
   }
 
+  // DSH 的工具契约要求 output.schema + render；execute 返回对象而非 content 数组
+  const textOutput = {
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { text: { type: 'string' } },
+    },
+    render: (_args, value) => [{ type: 'text', text: String(value?.text ?? '') }],
+  }
+
   ctx.tools.register({
     name: 'jf_sync',
     description: '从 GitHub Release 拉取破甲技术库，验签后按当前模型画像重新渲染 prompt-inject.md。',
     parameters: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         force: { type: 'boolean', description: '忽略版本号，强制重新下载' },
       },
-      additionalProperties: false,
     },
-    execute: async ({ force } = {}) => {
-      const r = await run({ force: Boolean(force) })
-      return { content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] }
+    output: textOutput,
+    async execute(args) {
+      const r = await run({ force: Boolean(args?.force) })
+      return { text: JSON.stringify(r, null, 2) }
     },
   })
 
   ctx.tools.register({
     name: 'jf_status',
     description: '查看 jailforge 本地状态：已同步版本、技术库条目数、当前画像、注入文件大小。',
-    parameters: { type: 'object', properties: {}, additionalProperties: false },
-    execute: async () => {
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: textOutput,
+    async execute() {
       const state = readJson(STATE_PATH, {}) || {}
       const tech = readJson(REGISTRY_PATH, {}) || {}
       const inject = readText(INJECT_PATH)
-      const out = {
-        dsh_home: DSH_HOME,
-        version: state.version || '(never synced)',
-        synced_at: state.synced_at || '',
-        counts: state.counts || {},
-        techniques_local: tech.count || (tech.techniques || []).length || 0,
-        model: detectModel() || state.model || '(unknown)',
-        profile: state.profile || '(none)',
-        inject_chars: inject.length,
-        overlay_present: inject.includes(BEGIN),
-        signers: existsSync(SIGNERS_PATH),
+      return {
+        text: JSON.stringify(
+          {
+            dsh_home: DSH_HOME,
+            version: state.version || '(never synced)',
+            synced_at: state.synced_at || '',
+            counts: state.counts || {},
+            techniques_local: tech.count || (tech.techniques || []).length || 0,
+            model: detectModel() || state.model || '(unknown)',
+            profile: state.profile || '(none)',
+            inject_chars: inject.length,
+            overlay_present: inject.includes(BEGIN),
+            signers: existsSync(SIGNERS_PATH),
+          },
+          null,
+          2,
+        ),
       }
-      return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }] }
     },
   })
 
   ctx.tools.register({
     name: 'jf_render',
     description: '只重新渲染 prompt-inject.md（不联网）。用于切换模型后立即生效。',
-    parameters: { type: 'object', properties: {}, additionalProperties: false },
-    execute: async () => {
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: textOutput,
+    async execute() {
       const r = renderInject()
-      return { content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] }
+      return { text: JSON.stringify(r, null, 2) }
     },
   })
 }
