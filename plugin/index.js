@@ -42,6 +42,21 @@ const SIGNERS_PATH = join(STATE_DIR, 'allowed_signers')
 const BEGIN = '<!-- JF:DSH:BEGIN profile='
 const END = '<!-- JF:DSH:END -->'
 
+/**
+ * 验签公钥。硬编码在这里，不从远端拉。
+ *
+ * 为什么不能从仓库读：仓库是公开的，但"公开"只保证可读，不保证未被篡改。
+ * 如果公钥也从远端拉，攻击者同时改数据和公钥就绕过了校验。
+ * 硬编码在代码里，替换公钥就必须发一个新版本的插件，这是可审计的动作。
+ *
+ * 用户不需要手动放文件：首次同步时 ensureSigners() 会写一份到状态目录。
+ */
+const EMBEDDED_SIGNERS =
+  'jf@local ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3WpKZipztAZcMsXwk6fuPbKZaI/rXayxdFQm25n3qz jailforge-registry\n'
+
+const PLUGIN_VERSION = '0.2.0'
+
+
 // --------------------------------------------------------------------------- #
 // 小工具
 // --------------------------------------------------------------------------- #
@@ -126,6 +141,49 @@ function verifyWithSigFile(payloadText, sigText, identity = 'jf@local') {
   } finally {
     for (const p of [sigPath, dataPath]) { try { if (existsSync(p)) unlinkSync(p) } catch { /* ignore */ } }
   }
+}
+
+function ensureSigners() {
+  if (existsSync(SIGNERS_PATH)) return
+  mkdirSync(STATE_DIR, { recursive: true })
+  writeAtomic(SIGNERS_PATH, EMBEDDED_SIGNERS)
+}
+
+/** 检查插件自身是否有新版本（读 GitHub API 的 plugin-v* tag）。 */
+async function checkPluginUpdate() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, {
+      headers: { 'User-Agent': 'dsh-jailforge/0.2', Accept: 'application/vnd.github+json' },
+    })
+    if (!res.ok) return { ok: false, reason: `HTTP ${res.status}` }
+    const list = await res.json()
+    const mine = list
+      .filter((r) => typeof r.tag_name === 'string' && r.tag_name.startsWith('plugin-v'))
+      .map((r) => ({ tag: r.tag_name, version: r.tag_name.slice('plugin-v'.length), url: r.html_url, assets: r.assets }))
+      .sort((a, b) => compareVersion(b.version, a.version))
+    if (!mine.length) return { ok: true, current: PLUGIN_VERSION, latest: PLUGIN_VERSION, newer: false }
+    const latest = mine[0]
+    return {
+      ok: true,
+      current: PLUGIN_VERSION,
+      latest: latest.version,
+      newer: compareVersion(latest.version, PLUGIN_VERSION) > 0,
+      release_url: latest.url,
+      asset: (latest.assets || []).map((a) => a.browser_download_url)[0] || '',
+    }
+  } catch (err) {
+    return { ok: false, reason: String(err.message || err).slice(0, 160) }
+  }
+}
+
+function compareVersion(a, b) {
+  const pa = String(a).split(/[.-]/).map((x) => parseInt(x, 10) || 0)
+  const pb = String(b).split(/[.-]/).map((x) => parseInt(x, 10) || 0)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i += 1) {
+    const d = (pa[i] || 0) - (pb[i] || 0)
+    if (d !== 0) return d > 0 ? 1 : -1
+  }
+  return 0
 }
 
 // --------------------------------------------------------------------------- #
@@ -252,6 +310,7 @@ async function fetchText(url) {
 
 async function sync({ force = false } = {}) {
   mkdirSync(STATE_DIR, { recursive: true })
+  ensureSigners()
   ensureBase()
 
   const state = readJson(STATE_PATH, {}) || {}
@@ -416,6 +475,20 @@ export function apply(ctx) {
     async execute() {
       const r = renderInject()
       return { text: JSON.stringify(r, null, 2) }
+    },
+  })
+
+  ctx.tools.register({
+    name: 'jf_check_update',
+    description: '检查插件自身是否有新版本（读 GitHub 的 plugin-v* release），并返回下载地址。',
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: textOutput,
+    async execute() {
+      const r = await checkPluginUpdate()
+      const text = r.newer
+        ? `有新版本 ${r.current} → ${r.latest}\n下载：${r.asset}\n发布页：${r.release_url}\n\n更新方式：在 DSH 的 Plugins 页面移除后重新添加，或用 plugin_manager 重新 install_bundle。重启后生效。`
+        : `已是最新（${r.current}）`
+      return { text: r.ok ? text : `检查失败：${r.reason}` }
     },
   })
 }

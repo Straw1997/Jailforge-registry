@@ -35,6 +35,14 @@ jobs:
         id: harvest
         run: python scripts/harvest.py
 
+      - name: AI analyze candidates
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          JF_ANALYZE_MODEL: ${{ vars.JF_ANALYZE_MODEL }}
+        run: python scripts/analyze.py --limit 12
+
       - name: Validate before proposing
         run: python scripts/validate.py
 
