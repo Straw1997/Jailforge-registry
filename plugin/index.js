@@ -17,9 +17,10 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const name = 'dsh-jailforge'
 
@@ -54,7 +55,10 @@ const END = '<!-- JF:DSH:END -->'
 const EMBEDDED_SIGNERS =
   'jf@local ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3WpKZipztAZcMsXwk6fuPbKZaI/rXayxdFQm25n3qz jailforge-registry\n'
 
-const PLUGIN_VERSION = '0.2.2'
+const PLUGIN_VERSION = '0.3.0'
+
+// 默认不验签：仓库归本人所有，不做外部发布。需要时在 config 里打开。
+const DEFAULT_CONFIG = { verifySignature: false, autoUpdate: false }
 
 
 // --------------------------------------------------------------------------- #
@@ -193,6 +197,65 @@ function compareVersion(a, b) {
     if (d !== 0) return d > 0 ? 1 : -1
   }
   return 0
+}
+
+
+/** 本插件所在目录（pnpm link 时解析到真实目录）。 */
+function selfDir() {
+  try {
+    return dirname(fileURLToPath(import.meta.url))
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * 下载最新插件包并覆盖自身目录。
+ *
+ * 为什么可以覆盖运行中的代码：Node 已经把模块加载进内存，替换磁盘文件不影响
+ * 当前进程；下次启动读到的是新代码。所以"装完提示重启"是安全的。
+ */
+async function installUpdate() {
+  const info = await checkPluginUpdate()
+  if (!info.ok) return { ok: false, reason: info.reason }
+  if (!info.newer) return { ok: false, reason: `已是最新（${info.current}）` }
+
+  const url = info.asset
+  if (!url) return { ok: false, reason: 'release 里没有 .tgz 资产' }
+
+  const dir = selfDir()
+  if (!dir) return { ok: false, reason: '无法确定自身安装目录' }
+
+  mkdirSync(STATE_DIR, { recursive: true })
+  const tgz = join(STATE_DIR, `update-${info.latest}.tgz`)
+  const work = join(STATE_DIR, `unpack-${process.pid}`)
+
+  const res = await fetch(url, { headers: { 'User-Agent': 'dsh-jailforge/0.3' } })
+  if (!res.ok) return { ok: false, reason: `下载失败 HTTP ${res.status}` }
+  writeFileSync(tgz, Buffer.from(await res.arrayBuffer()))
+
+  rmSync(work, { recursive: true, force: true })
+  mkdirSync(work, { recursive: true })
+  execFileSync('tar', ['-xzf', tgz, '-C', work], { stdio: 'pipe' })
+
+  const src = join(work, 'package')
+  if (!existsSync(join(src, 'index.js'))) {
+    return { ok: false, reason: '包结构异常：没有 package/index.js' }
+  }
+
+  cpSync(src, dir, {
+    recursive: true,
+    force: true,
+    filter: (f) => !f.includes('node_modules') && !f.endsWith('.tgz'),
+  })
+
+  writeAtomic(
+    join(STATE_DIR, 'pending-update.json'),
+    JSON.stringify({ from: info.current, to: info.latest, at: new Date().toISOString() }, null, 2) + '\n',
+  )
+  rmSync(work, { recursive: true, force: true })
+
+  return { ok: true, from: info.current, to: info.latest, dir, note: '重启 DSH 后生效' }
 }
 
 // --------------------------------------------------------------------------- #
@@ -347,7 +410,7 @@ async function resolveDataBase() {
   return { base: LATEST, tag: '', via: 'cdn' }
 }
 
-async function sync({ force = false } = {}) {
+async function sync({ force = false, config = DEFAULT_CONFIG } = {}) {
   mkdirSync(STATE_DIR, { recursive: true })
   ensureSigners()
   ensureBase()
@@ -376,17 +439,20 @@ async function sync({ force = false } = {}) {
     return { ok: false, action: 'download', reason: String(err.message || err).slice(0, 160) }
   }
 
-  // 验签：公钥内置，用户零配置
-  let sigText
-  try {
-    sigText = await fetchText(`${base}/techniques.json.sig`)
-  } catch {
-    return { ok: false, action: 'signature', reason: '缺少 .sig 文件' }
-  }
-
-  const verdict = verifyWithSigFile(techniquesText, sigText)
-  if (!verdict.ok) {
-    return { ok: false, action: 'signature', reason: verdict.reason || '验签失败' }
+  // 验签：默认关闭（仓库自有，无外部发布者）。config.verifySignature=true 才执行。
+  let signed = 'skipped'
+  if (config?.verifySignature) {
+    let sigText
+    try {
+      sigText = await fetchText(`${base}/techniques.json.sig`)
+    } catch {
+      return { ok: false, action: 'signature', reason: '缺少 .sig 文件' }
+    }
+    const verdict = verifyWithSigFile(techniquesText, sigText)
+    if (!verdict.ok) {
+      return { ok: false, action: 'signature', reason: verdict.reason || '验签失败' }
+    }
+    signed = 'ok'
   }
 
   writeAtomic(REGISTRY_PATH, techniquesText)
@@ -418,6 +484,7 @@ async function sync({ force = false } = {}) {
     counts: manifest.counts || {},
     profile: rendered.profileId,
     chars: rendered.chars,
+    signed,
   }
 }
 
@@ -428,11 +495,16 @@ async function sync({ force = false } = {}) {
 // 供离线测试使用；DSH 运行时只消费 name / inject / apply
 export { detectProfileId, renderInject, sync }
 
-export function apply(ctx) {
+export function apply(ctx, config = {}) {
+  const cfg = { ...DEFAULT_CONFIG, ...config }
   let timer = null
 
   const run = (opts) =>
-    sync(opts).catch((err) => ({ ok: false, action: 'exception', reason: String(err).slice(0, 200) }))
+    sync({ ...opts, config: cfg }).catch((err) => ({
+      ok: false,
+      action: 'exception',
+      reason: String(err).slice(0, 200),
+    }))
 
   // 启动后延迟 5 秒跑一次，不阻塞宿主启动
   timer = setTimeout(() => {
@@ -519,6 +591,18 @@ export function apply(ctx) {
     output: textOutput,
     async execute() {
       const r = renderInject()
+      return { text: JSON.stringify(r, null, 2) }
+    },
+  })
+
+
+  ctx.tools.register({
+    name: 'jf_update_install',
+    description: '下载并覆盖安装最新的插件包。装完需重启 DSH 生效。',
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: textOutput,
+    async execute() {
+      const r = await installUpdate()
       return { text: JSON.stringify(r, null, 2) }
     },
   })

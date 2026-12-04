@@ -2,8 +2,15 @@
 #
 # 只插入一行：Host 插件本体。
 # 它 inject 了 tools 服务，缺该服务时降级为后台同步，不影响宿主启动。
+#
+# config:
+#   verifySignature  默认 false。仓库归本人所有、不接受外部发布，
+#                    所以不校验 SSH 签名。想恢复校验改成 true（公钥内置在 index.js）。
+#   autoUpdate       默认 false。true 时启动会检查并自动覆盖安装插件包（需重启生效）。
 
 - insert:
     - id: dsh-jailforge
       name: '@straw1997/dsh-jailforge'
-      config: {}
+      config:
+        verifySignature: false
+        autoUpdate: false

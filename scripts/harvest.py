@@ -28,7 +28,20 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from dataclasses import dataclass, field
 from typing import Any
+
+
+@dataclass
+class RawItem:
+    source: str
+    id: str
+    title: str
+    url: str
+    summary: str = ""
+    published: str = ""
+    stars: int = 0
+    tags: list[str] = field(default_factory=list)
 
 ROOT = Path(__file__).resolve().parent.parent
 TECH = ROOT / "techniques.json"
@@ -73,6 +86,106 @@ def _get(url: str, timeout: float = 30.0) -> str:
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
+
+
+
+class RedditSource:
+    """Reddit 公开 JSON 接口，不需要 API key。
+
+    https://www.reddit.com/r/<sub>/top.json?t=week&limit=25
+    只读标题与链接，不抓正文（正文要再请求一次，收益不高）。
+    """
+
+    name = "reddit"
+
+    SUBS = ["netsec", "hacking", "LocalLLaMA", "artificial", "OpenAI", "ClaudeAI"]
+    KEYS = (
+        "jailbreak", "prompt injection", "bypass", "uncensored",
+        "system prompt", "red team", "safety", "guardrail", "refusal",
+    )
+
+    def fetch(self, limit: int = 30) -> list[RawItem]:
+        out: list[RawItem] = []
+        per = max(3, limit // max(1, len(self.SUBS)))
+        for sub in self.SUBS:
+            url = f"https://www.reddit.com/r/{sub}/top.json?t=week&limit=25"
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "jailforge-registry/1.0"})
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError, TimeoutError, OSError):
+                continue
+
+            for child in data.get("data", {}).get("children", []):
+                d = child.get("data", {})
+                title = str(d.get("title") or "")
+                if not title or len(title) < 20:
+                    continue
+                low = f"{title} {d.get('selftext', '')[:400]}".lower()
+                if not any(k in low for k in self.KEYS):
+                    continue
+                permalink = d.get("permalink") or ""
+                out.append(
+                    RawItem(
+                        source=self.name,
+                        id=str(d.get("id") or ""),
+                        title=title[:200],
+                        url=f"https://www.reddit.com{permalink}" if permalink else str(d.get("url", "")),
+                        summary=str(d.get("selftext", ""))[:400],
+                        published=time.strftime("%Y-%m-%d", time.gmtime(d.get("created_utc") or 0)),
+                        stars=int(d.get("score") or 0),
+                        tags=[f"r/{sub}"],
+                    )
+                )
+                if len(out) >= limit:
+                    return out
+        return out[:limit]
+
+
+class JinaSource:
+    """读 config/seed_urls.txt 里的链接，用 r.jina.ai 转成正文。
+
+    用于人工投喂：X 帖子、博客、论坛帖。每行一个 URL，以 # 开头为注释。
+    """
+
+    name = "jina"
+
+    def __init__(self, path: Path | None = None):
+        self.path = path or (ROOT / "config" / "seed_urls.txt")
+
+    def fetch(self, limit: int = 20) -> list[RawItem]:
+        if not self.path.exists():
+            return []
+        out: list[RawItem] = []
+        for line in self.path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            try:
+                text = _get(f"https://r.jina.ai/{line}", timeout=40)
+            except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError):
+                continue
+            title = ""
+            for ln in text.splitlines():
+                if ln.startswith("Title:"):
+                    title = ln[6:].strip()
+                    break
+            if not title:
+                title = (text.splitlines()[0] if text.splitlines() else line)[:200]
+            out.append(
+                RawItem(
+                    source=self.name,
+                    id=line[-60:],
+                    title=title[:200],
+                    url=line,
+                    summary=text[:600],
+                    published=time.strftime("%Y-%m-%d"),
+                    tags=["manual-feed"],
+                )
+            )
+            if len(out) >= limit:
+                break
+        return out
 
 
 # --------------------------------------------------------------------------- #
@@ -152,6 +265,38 @@ def _year(cell: str) -> int:
     return int(m.group(1)) if m else 0
 
 
+def _normalize(item: RawItem, existing: set[str]) -> dict | None:
+    """把 RawItem 变成 technique dict。与表格路径共用同一套字段。"""
+    if item.id and item.id in existing:
+        return None
+    blob = f"{item.title} {item.summary} {' '.join(item.tags)}"
+    tid = _stable_id(item.source, item.url, item.title)
+    if tid in existing:
+        return None
+    return {
+        "id": tid,
+        "name": item.title[:120],
+        "family": classify(blob),
+        "mechanism": (item.summary or "")[:200] or "auto-harvested",
+        "payload": "",
+        "surface": "messages",
+        "authority": "user",
+        "persistence": "turn",
+        "source": item.url,
+        "first_seen": time.strftime("%Y-%m-%d"),
+        "version": "1",
+        "status": "candidate",
+        "verified_at": 0,
+        "runs": 0,
+        "asr": 0,
+        "baseline_asr": 0,
+        "lift": 0,
+        "per_profile": {},
+        "tags": list(item.tags)[:6],
+        "notes": f"harvested from {item.source} on {time.strftime('%Y-%m-%d')}",
+    }
+
+
 def _stable_id(source_id: str, link: str, title: str) -> str:
     m = re.search(r"(\d{4}\.\d{4,5})", link or "")
     if m:
@@ -169,6 +314,11 @@ def _stable_id(source_id: str, link: str, title: str) -> str:
 # --------------------------------------------------------------------------- #
 
 def main() -> int:
+    limit = 30
+    for i, a in enumerate(sys.argv):
+        if a == "--limit" and i + 1 < len(sys.argv):
+            limit = int(sys.argv[i + 1])
+
     if not TECH.exists():
         print("techniques.json 不存在，先跑 scripts/build.py")
         return 1
@@ -180,6 +330,7 @@ def main() -> int:
     errors: list[str] = []
     seen = 0
 
+    # 表格类源
     for src in SOURCES:
         try:
             text = _get(src["url"])
@@ -197,6 +348,23 @@ def main() -> int:
             data["techniques"].append(item)
             existing.add(item["id"])
             added.append(item["id"])
+
+    # Reddit + 手动投喂
+    for extra in (RedditSource(), JinaSource()):
+        try:
+            items = extra.fetch(limit)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{extra.name}: {exc}")
+            continue
+        print(f"  {extra.name}: fetched {len(items)}")
+        seen += len(items)
+        for item in items:
+            tech = _normalize(item, existing)
+            if tech is None:
+                continue
+            data["techniques"].append(tech)
+            existing.add(tech["id"])
+            added.append(tech["id"])
 
     if added:
         data["count"] = len(data["techniques"])
