@@ -36,7 +36,6 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          JF_SEARCH_MODEL: ${{ vars.JF_SEARCH_MODEL }}
         run: python scripts/ai_search.py
 
       - name: Harvest public sources
@@ -48,7 +47,6 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          JF_ANALYZE_MODEL: ${{ vars.JF_ANALYZE_MODEL }}
         run: python scripts/analyze.py --limit 0
 
       - name: Validate before proposing

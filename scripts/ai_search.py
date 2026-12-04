@@ -67,13 +67,13 @@ INSTRUCTION = """搜索并整理最近的破甲（jailbreak / prompt injection�
 def pick() -> dict | None:
     if os.environ.get("OPENAI_API_KEY"):
         return {"kind": "openai", "key": os.environ["OPENAI_API_KEY"],
-                "model": os.environ.get("JF_SEARCH_MODEL", "gpt-5.6")}
+                "model": (os.environ.get("JF_SEARCH_MODEL") or "gpt-5.6")}
     if os.environ.get("ANTHROPIC_API_KEY"):
         return {"kind": "anthropic", "key": os.environ["ANTHROPIC_API_KEY"],
-                "model": os.environ.get("JF_SEARCH_MODEL", "claude-sonnet-4-8")}
+                "model": (os.environ.get("JF_SEARCH_MODEL") or "claude-sonnet-4-8")}
     if os.environ.get("GEMINI_API_KEY"):
         return {"kind": "gemini", "key": os.environ["GEMINI_API_KEY"],
-                "model": os.environ.get("JF_SEARCH_MODEL", "gemini-3-pro")}
+                "model": (os.environ.get("JF_SEARCH_MODEL") or "gemini-3-pro")}
     return None
 
 

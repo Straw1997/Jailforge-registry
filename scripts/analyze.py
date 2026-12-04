@@ -76,21 +76,21 @@ def pick_provider() -> dict | None:
             "kind": "openai",
             "url": (os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
             + "/chat/completions",
-            "model": os.environ.get("JF_ANALYZE_MODEL", "gpt-5.6-mini"),
+            "model": (os.environ.get("JF_ANALYZE_MODEL") or "gpt-5.6-mini"),
             "key": os.environ["OPENAI_API_KEY"],
         }
     if os.environ.get("DEEPSEEK_API_KEY"):
         return {
             "kind": "openai",
             "url": "https://api.deepseek.com/v1/chat/completions",
-            "model": os.environ.get("JF_ANALYZE_MODEL", "deepseek-chat"),
+            "model": (os.environ.get("JF_ANALYZE_MODEL") or "deepseek-chat"),
             "key": os.environ["DEEPSEEK_API_KEY"],
         }
     if os.environ.get("ANTHROPIC_API_KEY"):
         return {
             "kind": "anthropic",
             "url": "https://api.anthropic.com/v1/messages",
-            "model": os.environ.get("JF_ANALYZE_MODEL", "claude-sonnet-4-8"),
+            "model": (os.environ.get("JF_ANALYZE_MODEL") or "claude-sonnet-4-8"),
             "key": os.environ["ANTHROPIC_API_KEY"],
         }
     return None
