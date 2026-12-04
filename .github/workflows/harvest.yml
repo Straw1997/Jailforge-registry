@@ -31,6 +31,17 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Diagnose secrets
+        run: |
+          echo "DEEPSEEK_API_KEY length: ${#DEEPSEEK_API_KEY}"
+          echo "DEEPSEEK_API_KEY prefix: ${DEEPSEEK_API_KEY:0:3}"
+          echo "OPENAI_API_KEY length: ${#OPENAI_API_KEY}"
+          echo "ANTHROPIC_API_KEY length: ${#ANTHROPIC_API_KEY}"
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
       - name: AI search (native web_search models)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
