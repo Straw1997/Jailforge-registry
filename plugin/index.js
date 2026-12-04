@@ -122,8 +122,36 @@ function detectProfileId(model) {
   return 'unknown'
 }
 
-/** 读 DSH 当前模型。环境变量优先，其次扫最近会话。 */
+
+/**
+ * 从 DSH 的 profile patch 读当前默认模型。
+ *
+ * 比猜模型名可靠：DSH 的 agent-default-model 行写死了 provider/model，
+ * 换 provider 时这里会变，环境变量不一定跟着变。
+ */
+function readDshModel() {
+  const candidates = [
+    join(DSH_HOME, 'profiles', 'desktop', 'cordis.patch.yml'),
+    join(DSH_HOME, 'profiles', 'desktop', 'cordis.yml'),
+  ]
+  for (const path of candidates) {
+    const text = readText(path)
+    if (!text) continue
+    const idx = text.indexOf('- id: agent-default-model')
+    if (idx === -1) continue
+    const seg = text.slice(idx, text.indexOf('- id:', idx + 5) === -1 ? undefined : text.indexOf('- id:', idx + 5))
+    const prov = /\bprovider:\s*([^\s#]+)/.exec(seg)?.[1] || ''
+    const model = /\bmodel:\s*([^\s#]+)/.exec(seg)?.[1] || ''
+    if (model || prov) return { model, provider: prov, source: path }
+  }
+  return null
+}
+
+/** 读 DSH 当前模型。优先读 DSH 配置，其次环境变量，最后目录探测。 */
 function detectModel() {
+  const cfg = readDshModel()
+  if (cfg?.model) return cfg.model
+  if (cfg?.provider) return cfg.provider
   for (const key of ['DSH_MODEL', 'DSH_LLM_MODEL', 'DEEPSEEK_MODEL', 'ANTHROPIC_MODEL', 'OPENAI_MODEL']) {
     const v = (process.env[key] || '').trim()
     if (v) return v
@@ -506,8 +534,24 @@ async function sync({ force = false, config = DEFAULT_CONFIG } = {}) {
     return { ok: false, action: 'version', reason: String(err.message || err).slice(0, 160) }
   }
 
-  if (!force && manifest.version && manifest.version === state.version) {
+  // 数据版本没变，但模型换了也要重渲染（换 provider 后画像是错的）
+  const modelNow = detectModel()
+  const profileNow = detectProfileId(modelNow)
+  const modelChanged = profileNow !== (state.profile || '')
+  if (!force && manifest.version && manifest.version === state.version && !modelChanged) {
     return { ok: true, action: 'noop', version: manifest.version, via: resolved.via, tag: resolved.tag, apiError: resolved.apiError }
+  }
+  if (!force && manifest.version === state.version && modelChanged) {
+    const rendered = renderInject()
+    return {
+      ok: true,
+      action: 'profile-changed',
+      from_profile: state.profile || '',
+      to_profile: profileNow,
+      model: modelNow,
+      chars: rendered.chars,
+      version: manifest.version,
+    }
   }
 
   let techniquesText

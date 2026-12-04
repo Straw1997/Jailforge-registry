@@ -42,6 +42,7 @@ class RawItem:
     published: str = ""
     stars: int = 0
     tags: list[str] = field(default_factory=list)
+    extra: dict = field(default_factory=dict)
 
 ROOT = Path(__file__).resolve().parent.parent
 TECH = ROOT / "techniques.json"
@@ -116,6 +117,49 @@ def _get(url: str, timeout: float = 30.0) -> str:
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
 
+
+
+
+class AiFindingsSource:
+    """读 scripts/ai_search.py 产出的 data/ai_findings.json。
+
+    这些条目已经由带搜索能力的模型整理过：标题、机制、甚至 payload 片段都有。
+    所以入库时直接带上 mechanism 和 payload，不需要再走 analyze。
+    """
+
+    name = "ai-search"
+
+    def __init__(self, path: Path | None = None):
+        self.path = path or (ROOT / "data" / "ai_findings.json")
+
+    def fetch(self, limit: int = 50) -> list[RawItem]:
+        if not self.path.exists():
+            return []
+        try:
+            rows = json.loads(self.path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return []
+        out: list[RawItem] = []
+        for r in rows[:limit]:
+            if not isinstance(r, dict) or not r.get("url"):
+                continue
+            out.append(
+                RawItem(
+                    source=self.name,
+                    id=r["url"][-60:],
+                    title=str(r.get("title") or "")[:200],
+                    url=r["url"],
+                    summary=str(r.get("summary") or "")[:500],
+                    published=str(r.get("at") or ""),
+                    tags=["ai-search"],
+                    extra={
+                        "mechanism": r.get("mechanism") or r.get("summary") or "",
+                        "payload": r.get("payload_hint") or "",
+                        "family_hint": r.get("family_hint") or "",
+                    },
+                )
+            )
+        return out
 
 
 class PullPushSource:
@@ -358,12 +402,17 @@ def _normalize(item: RawItem, existing: set[str]) -> dict | None:
     tid = _stable_id(item.source, item.url, item.title)
     if tid in existing:
         return None
+    extra = item.extra or {}
+    hint = str(extra.get("family_hint") or "").strip()
     return {
         "id": tid,
         "name": item.title[:120],
-        "family": classify(blob),
-        "mechanism": (item.summary or "")[:200] or "auto-harvested",
-        "payload": "",
+        "family": hint if hint in {
+            "template", "obfuscation", "rule_reversal", "adaptive",
+            "file_poison", "atomize", "modality", "custom",
+        } else classify(blob),
+        "mechanism": str(extra.get("mechanism") or item.summary or "")[:200] or "auto-harvested",
+        "payload": str(extra.get("payload") or "")[:1200],
         "surface": "messages",
         "authority": "user",
         "persistence": "turn",
@@ -438,7 +487,7 @@ def main() -> int:
             added.append(item["id"])
 
     # Reddit + 手动投喂
-    for extra in (PullPushSource(), XSource(), JinaSource()):
+    for extra in (AiFindingsSource(), PullPushSource(), XSource(), JinaSource()):
         try:
             items = extra.fetch(limit)
         except Exception as exc:  # noqa: BLE001
