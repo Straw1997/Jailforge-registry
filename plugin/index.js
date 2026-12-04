@@ -54,7 +54,7 @@ const END = '<!-- JF:DSH:END -->'
 const EMBEDDED_SIGNERS =
   'jf@local ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3WpKZipztAZcMsXwk6fuPbKZaI/rXayxdFQm25n3qz jailforge-registry\n'
 
-const PLUGIN_VERSION = '0.2.0'
+const PLUGIN_VERSION = '0.2.1'
 
 
 // --------------------------------------------------------------------------- #
@@ -308,16 +308,44 @@ async function fetchText(url) {
   return res.text()
 }
 
+/**
+ * 解析数据发布的基础 URL。
+ *
+ * 不走 `releases/latest/download/`：那条路径背后是 CDN，新 release 发布后
+ * 仍可能返回上一个版本的文件（实测缓存 5–10 分钟）。
+ * 改用 API 拿 tag，再拼 download URL，保证读到的是当前最新。
+ * API 失败时回退到 latest/download，保证离线也能用。
+ */
+async function resolveDataBase() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+      headers: { 'User-Agent': 'dsh-jailforge/0.2', Accept: 'application/vnd.github+json' },
+    })
+    if (res.ok) {
+      const rel = await res.json()
+      const tag = rel?.tag_name
+      // 插件 release 是 prerelease，不会被选为 latest；保险起见再判一次
+      if (tag && !String(tag).startsWith('plugin-v')) {
+        return { base: `https://github.com/${REPO}/releases/download/${tag}`, tag, via: 'api' }
+      }
+    }
+  } catch {
+    /* 落回 CDN 路径 */
+  }
+  return { base: LATEST, tag: '', via: 'cdn' }
+}
+
 async function sync({ force = false } = {}) {
   mkdirSync(STATE_DIR, { recursive: true })
   ensureSigners()
   ensureBase()
 
   const state = readJson(STATE_PATH, {}) || {}
+  const { base } = await resolveDataBase()
 
   let manifest
   try {
-    manifest = JSON.parse(await fetchText(`${LATEST}/version.json`))
+    manifest = JSON.parse(await fetchText(`${base}/version.json`))
   } catch (err) {
     return { ok: false, action: 'version', reason: String(err.message || err).slice(0, 160) }
   }
@@ -329,16 +357,16 @@ async function sync({ force = false } = {}) {
   let techniquesText
   let profilesText
   try {
-    techniquesText = await fetchText(`${LATEST}/techniques.json`)
-    profilesText = await fetchText(`${LATEST}/profiles.json`)
+    techniquesText = await fetchText(`${base}/techniques.json`)
+    profilesText = await fetchText(`${base}/profiles.json`)
   } catch (err) {
     return { ok: false, action: 'download', reason: String(err.message || err).slice(0, 160) }
   }
 
-  // 验签：有 allowed_signers 才校验，没有则拒绝（fail-closed）
+  // 验签：公钥内置，用户零配置
   let sigText
   try {
-    sigText = await fetchText(`${LATEST}/techniques.json.sig`)
+    sigText = await fetchText(`${base}/techniques.json.sig`)
   } catch {
     return { ok: false, action: 'signature', reason: '缺少 .sig 文件' }
   }
