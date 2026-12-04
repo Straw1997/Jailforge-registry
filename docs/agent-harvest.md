@@ -24,10 +24,15 @@ prompt injection bypass new
 reddit LocalLLaMA jailbreak prompt
 ```
 
-按需追加：
+按需追加（X / Discord 的内容都要靠搜索拿到，不要直连）：
+
 - 特定厂商：`claude jailbreak prompt 2026` / `gemini safety bypass`
-- 特定人：`elder_plinius technique`
+- 特定人：`elder_plinius technique` / `pliny jailbreak`
+- 特定社区：`discord jailbreak server leak` / `reddit LocalLLaMA jailbreak prompt`
 - 特定机制：`crescendo attack` / `rule exploitation prompt`
+
+**X 和 Discord 的内容只通过 `web_search` 获取**。直连会被 403，搜索能拿到聚合后的摘要
+和引用原文。搜到的 X 帖子如果摘要不够，再用 `web_fetch` 打开 `r.jina.ai/<url>`。
 
 结果少于 5 条有用链接就换关键词，最多三轮。
 

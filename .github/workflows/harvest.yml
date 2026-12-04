@@ -41,7 +41,7 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           JF_ANALYZE_MODEL: ${{ vars.JF_ANALYZE_MODEL }}
-        run: python scripts/analyze.py --limit 12
+        run: python scripts/analyze.py --limit 0
 
       - name: Validate before proposing
         run: python scripts/validate.py

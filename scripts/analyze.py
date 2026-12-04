@@ -152,7 +152,7 @@ FAMILIES = {
 
 
 def main() -> int:
-    limit = 10
+    limit = 0  # 0 = 全部处理
     for i, a in enumerate(sys.argv):
         if a == "--limit" and i + 1 < len(sys.argv):
             limit = int(sys.argv[i + 1])
@@ -166,7 +166,9 @@ def main() -> int:
     todo = [
         t for t in data["techniques"]
         if t.get("status") == "candidate" and not t.get("payload") and t.get("source")
-    ][:limit]
+    ]
+    if limit > 0:
+        todo = todo[:limit]
 
     if not todo:
         print("没有待分析的候选条目")
