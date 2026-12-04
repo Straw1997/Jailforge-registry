@@ -96,6 +96,22 @@ def pick_provider() -> dict | None:
     return None
 
 
+
+def preflight(p: dict) -> str:
+    """调用前先检查 key 形态，避免 362 次 401 刷屏。
+
+    返回空字符串表示通过，否则返回错误说明。
+    """
+    key = p.get("key") or ""
+    if not key:
+        return "key 为空"
+    if len(key) < 20:
+        return f"key 太短（{len(key)} 字符）"
+    if p["kind"] == "openai" and "deepseek" in p["url"] and not key.startswith("sk-"):
+        return f"DeepSeek 官方 key 应以 sk- 开头，当前前缀是 {key[:3]!r}"
+    return ""
+
+
 def call(p: dict, user: str, timeout: float = 60.0) -> str:
     if p["kind"] == "openai":
         body = json.dumps(
@@ -161,6 +177,12 @@ def main() -> int:
     if p is None:
         print("::notice::未配置 LLM key（OPENAI_API_KEY / DEEPSEEK_API_KEY / ANTHROPIC_API_KEY），跳过 AI 分析")
         return 0
+
+    problem = preflight(p)
+    if problem:
+        print(f"::error::API key 检查未通过：{problem}")
+        print("::notice::修好后重新触发：gh secret set DEEPSEEK_API_KEY && gh workflow run harvest")
+        return 1
 
     data = json.loads(TECH.read_text(encoding="utf-8"))
     todo = [
