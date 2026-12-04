@@ -1,6 +1,6 @@
 {
   "name": "@straw1997/dsh-jailforge",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "type": "module",
   "description": "Sync the jailforge technique registry and render the model-specific prompt overlay.",
@@ -14,7 +14,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
-    "icon.svg"
+    "icon.svg",
+    "latest.json"
   ],
   "dsh": {
     "bundle": {

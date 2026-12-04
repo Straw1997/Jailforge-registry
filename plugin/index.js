@@ -173,51 +173,30 @@ function ghHeaders(accept = 'application/vnd.github+json') {
 
 /** 检查插件自身是否有新版本（读 GitHub API 的 plugin-v* tag）。 */
 async function checkPluginUpdate() {
-  // 优先用 releases.atom：不需要 token，不占 API 配额
-  try {
-    const xml = await fetchText(`https://github.com/${REPO}/releases.atom`)
-    const tags = [...xml.matchAll(/<title>(plugin-v[^<]+)<\/title>/g)].map((m) => m[1])
-    if (tags.length) {
-      const versions = tags.map((t) => t.slice('plugin-v'.length)).sort(compareVersion).reverse()
-      const latest = versions[0]
+  // 读仓库里的 plugin/latest.json：raw.githubusercontent 不限配额，缓存约 5 分钟。
+  // 不用 releases.atom —— 它不含 prerelease，拿不到 plugin-v* tag。
+  const mirrors = [
+    `https://raw.githubusercontent.com/${REPO}/main/plugin/latest.json`,
+    `https://cdn.jsdelivr.net/gh/${REPO}@main/plugin/latest.json`,
+  ]
+  for (const url of mirrors) {
+    try {
+      const info = JSON.parse(await fetchText(url))
+      if (!info || !info.version) continue
       return {
         ok: true,
         current: PLUGIN_VERSION,
-        latest,
-        newer: compareVersion(latest, PLUGIN_VERSION) > 0,
-        asset: `https://github.com/${REPO}/releases/download/plugin-v${latest}/straw1997-dsh-jailforge-${latest}.tgz`,
-        via: 'atom',
+        latest: String(info.version),
+        newer: compareVersion(String(info.version), PLUGIN_VERSION) > 0,
+        asset: info.url || '',
+        release_url: info.release || '',
+        via: url.includes('jsdelivr') ? 'jsdelivr' : 'raw',
       }
+    } catch {
+      /* 换下一个镜像 */
     }
-  } catch {
-    /* 落到 API */
   }
-
-  // 回退：GitHub API（有 token 时 5000/h，无 token 60/h）
-  try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, {
-      headers: ghHeaders(),
-    })
-    if (!res.ok) return { ok: false, reason: `HTTP ${res.status}` }
-    const list = await res.json()
-    const mine = list
-      .filter((r) => typeof r.tag_name === 'string' && r.tag_name.startsWith('plugin-v'))
-      .map((r) => ({ tag: r.tag_name, version: r.tag_name.slice('plugin-v'.length), url: r.html_url, assets: r.assets }))
-      .sort((a, b) => compareVersion(b.version, a.version))
-    if (!mine.length) return { ok: true, current: PLUGIN_VERSION, latest: PLUGIN_VERSION, newer: false }
-    const latest = mine[0]
-    return {
-      ok: true,
-      current: PLUGIN_VERSION,
-      latest: latest.version,
-      newer: compareVersion(latest.version, PLUGIN_VERSION) > 0,
-      release_url: latest.url,
-      asset: (latest.assets || []).map((a) => a.browser_download_url)[0] || '',
-      via: 'api',
-    }
-  } catch (err) {
-    return { ok: false, reason: String(err.message || err).slice(0, 160) }
-  }
+  return { ok: false, reason: '无法读取 plugin/latest.json（两个镜像都失败）' }
 }
 
 function compareVersion(a, b) {

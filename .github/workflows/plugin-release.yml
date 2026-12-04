@@ -41,6 +41,28 @@ jobs:
           npm pack --pack-destination ..
           ls -la ../*.tgz
 
+      - name: Update latest.json
+        run: |
+          set -e
+          node -e "
+          const fs=require('fs');
+          const v=require('./plugin/package.json').version;
+          const url='https://github.com/Straw1997/Jailforge-registry/releases/download/plugin-v'+v+'/straw1997-dsh-jailforge-'+v+'.tgz';
+          fs.writeFileSync('plugin/latest.json', JSON.stringify({
+            version: v,
+            url,
+            release: 'https://github.com/Straw1997/Jailforge-registry/releases/tag/plugin-v'+v,
+            updated_at: new Date().toISOString()
+          }, null, 2)+'\n');
+          "
+          git config user.name "jailforge-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add plugin/latest.json
+          if git diff --cached --quiet; then echo "no change"; else
+            git commit -m "chore: plugin latest.json -> ${{ steps.ver.outputs.version }}"
+            git push
+          fi
+
       - name: Publish (prerelease so data releases stay "latest")
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
