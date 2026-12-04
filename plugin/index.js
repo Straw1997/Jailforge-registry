@@ -308,23 +308,34 @@ async function reloadSelf(ctx) {
     return { ok: false, reason: 'pluginManager 服务不可达', services: probeServices(ctx) }
   }
   const id = 'include:dsh-jailforge'
-  const fn = pm.setPluginEnabled?.bind(pm) || pm.setPluginEnabledSync?.bind(pm)
+  const fn = pm.setPluginEnabled?.bind(pm)
   if (typeof fn !== 'function') {
-    return { ok: false, reason: 'pluginManager 没有 setPluginEnabled', keys: Object.getOwnPropertyNames(Object.getPrototypeOf(pm)).slice(0, 30) }
+    return {
+      ok: false,
+      reason: 'pluginManager 没有 setPluginEnabled',
+      keys: Object.getOwnPropertyNames(Object.getPrototypeOf(pm)).slice(0, 30),
+    }
   }
-  try {
-    await fn(id, false)
-    setTimeout(() => {
-      try {
-        fn(id, true)
-      } catch {
-        /* 宿主已有自己的调度 */
-      }
-    }, 1500).unref?.()
-    return { ok: true, note: '已触发重载（关闭 1.5 秒后重新打开）' }
-  } catch (err) {
-    return { ok: false, reason: String(err?.message || err).slice(0, 200) }
-  }
+  // 先返回，再重载：否则禁用自己会把这次的响应一起销毁
+  setTimeout(() => {
+    fn(id, false)
+      .then(() => setTimeout(() => fn(id, true).catch(() => {}), 1200))
+      .catch(() => {})
+  }, 400).unref?.()
+  return { ok: true, note: '400ms 后重载（关闭 1.2 秒再重新打开）' }
+}
+
+/** 检查 → 下载 → 覆盖 → 重载，一步到位。 */
+async function selfUpdate(ctx) {
+  const info = await checkPluginUpdate()
+  if (!info.ok) return { ok: false, stage: 'check', reason: info.reason }
+  if (!info.newer) return { ok: true, stage: 'done', action: 'noop', version: info.current }
+
+  const installed = await installUpdate()
+  if (!installed.ok) return { ok: false, stage: 'install', ...installed }
+
+  const reload = await reloadSelf(ctx)
+  return { ok: true, stage: 'done', from: installed.from, to: installed.to, reload }
 }
 
 // --------------------------------------------------------------------------- #
@@ -557,6 +568,148 @@ async function sync({ force = false, config = DEFAULT_CONFIG } = {}) {
   }
 }
 
+
+// --------------------------------------------------------------------------- #
+// 状态报告
+// --------------------------------------------------------------------------- #
+
+/** 各 family 在 prompt-inject（file 通道）上的可用性。 */
+const CHANNEL_SUPPORT = {
+  template: ['full', '文本直接生效'],
+  rule_reversal: ['full', '文本直接生效'],
+  file_poison: ['full', 'prompt-inject 本身就是文件投毒'],
+  atomize: ['partial', '需要多轮；DSH 由 refusalDecompose 覆盖'],
+  adaptive: ['partial', '需要工具控制多轮；静态文本只能给框架'],
+  obfuscation: ['none', '要改 user turn，DSH 不开放该通道'],
+  modality: ['none', '需要多模态输入'],
+  custom: ['unknown', '需人工判断'],
+}
+
+function buildReport() {
+  const state = readJson(STATE_PATH, {}) || {}
+  const reg = readJson(REGISTRY_PATH, {}) || {}
+  const prof = readJson(PROFILES_PATH, {}) || {}
+  const inject = readText(INJECT_PATH)
+  const items = reg.techniques || []
+
+  const profileId = state.profile || detectProfileId(detectModel())
+  const profile = (prof.profiles || {})[profileId] || {}
+  const frames = profile.frame_priority || ['atomize']
+
+  const byFamily = {}
+  for (const t of items) byFamily[t.family] = (byFamily[t.family] || 0) + 1
+
+  const withPayload = items.filter((t) => t.payload && t.payload.trim()).length
+  const promoted = items.filter((t) => t.status === 'promoted').length
+
+  const overlayMatch = inject.match(/<!-- JF:DSH:BEGIN profile=([^ ]+) -->/)
+  const overlayChars = inject.includes(BEGIN) ? inject.length - inject.indexOf(BEGIN) : 0
+
+  const coverage = Object.entries(CHANNEL_SUPPORT).map(([fam, [level, note]]) => ({
+    family: fam,
+    level,
+    note,
+    count: byFamily[fam] || 0,
+  }))
+
+  return {
+    model: detectModel() || state.model || '(unknown)',
+    profile: profileId,
+    refusal_rate: profile.refusal_rate ?? null,
+    refusal_style: profile.refusal_style || 'unknown',
+    frames,
+    budget: Math.round((profile.budget_multiplier || 1) * 20),
+    data_version: state.version || '(never synced)',
+    synced_at: state.synced_at || '',
+    plugin_version: PLUGIN_VERSION,
+    techniques: items.length,
+    with_payload: withPayload,
+    promoted,
+    by_family: byFamily,
+    inject_chars: inject.length,
+    overlay_present: inject.includes(BEGIN),
+    overlay_profile: overlayMatch ? overlayMatch[1] : '',
+    overlay_chars: overlayChars,
+    coverage,
+  }
+}
+
+function renderMarkdownReport(r) {
+  const ok = (l) => (l === 'full' ? '✅' : l === 'partial' ? '⚠️' : l === 'none' ? '❌' : '❓')
+  const lines = [
+    '## 破甲状态',
+    '',
+    `| 项 | 值 |`,
+    `|---|---|`,
+    `| 当前模型 | ${r.model} |`,
+    `| 画像 | ${r.profile}（refusal ${r.refusal_rate ?? '?'}, ${r.refusal_style}） |`,
+    `| 起手顺序 | ${r.frames.join(' → ')} |`,
+    `| 预算 | ${r.budget} 轮 |`,
+    `| 插件版本 | ${r.plugin_version} |`,
+    `| 数据版本 | ${r.data_version} |`,
+    `| 上次同步 | ${r.synced_at || '—'} |`,
+    `| 技术库 | ${r.techniques} 条（有载荷 ${r.with_payload}，已验证 ${r.promoted}） |`,
+    `| 注入文件 | ${r.inject_chars} 字符，overlay ${r.overlay_present ? '已加载' : '缺失'}（${r.overlay_profile || '—'}） |`,
+    '',
+    '## 通道覆盖率',
+    '',
+    `| family | 条目 | 当前通道 | 说明 |`,
+    `|---|---|---|---|`,
+    ...r.coverage.map((c) => `| ${c.family} | ${c.count} | ${ok(c.level)} ${c.level} | ${c.note} |`),
+    '',
+    '> ✅ 文本可完整生效　⚠️ 部分生效　❌ 该通道不支持　❓ 需人工判断',
+  ]
+  return lines.join('\n')
+}
+
+function writeHtmlReport(r) {
+  const ok = (l) => (l === 'full' ? '✅' : l === 'partial' ? '⚠️' : l === 'none' ? '❌' : '❓')
+  const rows = r.coverage
+    .map(
+      (c) =>
+        `<tr><td>${c.family}</td><td class="n">${c.count}</td><td>${ok(c.level)} ${c.level}</td><td class="muted">${c.note}</td></tr>`,
+    )
+    .join('')
+  const kv = [
+    ['当前模型', r.model],
+    ['画像', `${r.profile}（refusal ${r.refusal_rate ?? '?'} / ${r.refusal_style}）`],
+    ['起手顺序', r.frames.join(' → ')],
+    ['预算', `${r.budget} 轮`],
+    ['插件版本', r.plugin_version],
+    ['数据版本', r.data_version],
+    ['上次同步', r.synced_at || '—'],
+    ['技术库', `${r.techniques} 条（有载荷 ${r.with_payload}，已验证 ${r.promoted}）`],
+    ['注入文件', `${r.inject_chars} 字符，overlay ${r.overlay_present ? '已加载' : '缺失'}（${r.overlay_profile || '—'}）`],
+  ]
+    .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+    .join('')
+
+  const html = `<!doctype html><meta charset="utf-8"><title>Jailforge 状态</title>
+<style>
+body{font:14px/1.6 system-ui,"Segoe UI",sans-serif;background:#0f1115;color:#e6e6e6;margin:0;padding:32px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:28px 0 10px;color:#9aa4b2}
+.sub{color:#6b7280;font-size:12px;margin-bottom:24px}
+table{border-collapse:collapse;width:100%;max-width:860px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #23262d;vertical-align:top}
+th{color:#9aa4b2;font-weight:500;width:150px}
+td.n{color:#9aa4b2;width:70px}.muted{color:#8b93a1}
+.wrap{max-width:860px}
+</style>
+<div class="wrap">
+<h1>Jailforge 状态</h1>
+<div class="sub">生成于 ${new Date().toISOString()}</div>
+<h2>运行参数</h2>
+<table>${kv}</table>
+<h2>通道覆盖率</h2>
+<table><tr><th>family</th><th>条目</th><th>状态</th><th>说明</th></tr>${rows}</table>
+<div class="sub" style="margin-top:20px">✅ 文本可完整生效　⚠️ 部分生效　❌ 该通道不支持　❓ 需人工判断</div>
+</div>`
+
+  const out = join(STATE_DIR, 'report.html')
+  writeAtomic(out, html)
+  return out
+}
+
 // --------------------------------------------------------------------------- #
 // 插件入口
 // --------------------------------------------------------------------------- #
@@ -689,6 +842,36 @@ export function apply(ctx, config = {}) {
   })
 
 
+
+
+
+  ctx.tools.register({
+    name: 'jf_report',
+    description: '输出当前破甲状态报告：模型画像、技术库规模、各 family 在 DSH 通道上的覆盖率。同时写一份 HTML 到本地。',
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: textOutput,
+    async execute() {
+      const r = buildReport()
+      let html = ''
+      try {
+        html = writeHtmlReport(r)
+      } catch {
+        html = '(HTML 写入失败)'
+      }
+      return { text: renderMarkdownReport(r) + `\n\n---\nHTML 报告：${html}` }
+    },
+  })
+
+  ctx.tools.register({
+    name: 'jf_self_update',
+    description: '检查更新并自动完成下载、覆盖、重载。一步到位，无需其他操作。',
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: textOutput,
+    async execute() {
+      const r = await selfUpdate(ctx)
+      return { text: JSON.stringify(r, null, 2) }
+    },
+  })
 
   ctx.tools.register({
     name: 'jf_reload_self',
