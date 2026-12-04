@@ -113,15 +113,31 @@ const MODEL_PATTERNS = [
 ]
 
 function detectProfileId(model) {
-  const m = String(model || '')
-  for (const [re, id] of MODEL_PATTERNS) {
-    if (re.test(m)) return id
+  const low = String(model || '').toLowerCase()
+
+  // 1) 优先用 registry 里的 match 规则：改 profiles.json 就能改识别逻辑，不用发插件版本
+  const bundle = readJson(PROFILES_PATH, {}) || {}
+  const entries = Object.entries(bundle.profiles || {})
+  if (entries.length && low) {
+    // abliterated 的基座可能是 llama/qwen，必须最先判
+    entries.sort((a, b) => (a[0] === 'abliterated' ? -1 : b[0] === 'abliterated' ? 1 : 0))
+    for (const [id, prof] of entries) {
+      if (id === 'unknown') continue
+      for (const kw of prof.match || []) {
+        const k = String(kw).toLowerCase()
+        if (k && low.includes(k)) return id
+      }
+    }
+    return 'unknown'
   }
-  // DSH 桌面版默认走 DeepSeek 模块
+
+  // 2) 兜底：内置规则（registry 还没同步时）
+  for (const [re, id] of MODEL_PATTERNS) {
+    if (re.test(String(model || ''))) return id
+  }
   if (existsSync(join(DSH_HOME, 'llm-deepseek'))) return 'deepseek'
   return 'unknown'
 }
-
 
 /**
  * 从 DSH 的 profile patch 读当前默认模型。

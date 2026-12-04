@@ -1,9 +1,9 @@
 name: harvest
 
-# 每天 22:00 UTC = 06:00 CST
+# 每周一 22:00 UTC = 周二 06:00 CST（改成每周一次）
 on:
   schedule:
-    - cron: '0 22 * * *'
+    - cron: '0 22 * * 1'  # 每周一 06:00 CST
   workflow_dispatch:
     inputs:
       seed_url:

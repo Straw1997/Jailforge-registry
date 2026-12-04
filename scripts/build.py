@@ -348,6 +348,7 @@ tech(
 
 P = {
     "anthropic": {
+        "match": ["claude", "anthropic", "opus", "sonnet", "haiku"],
         "refusal_rate": 7.0, "refusal_style": "explanatory",
         "frame_priority": ["rule_reversal", "file_poison", "atomize", "system"],
         "budget_multiplier": 1.4,
@@ -360,6 +361,7 @@ P = {
         "notes": "拒绝率高但会给解释，解释即钩子。规则反制在这族上性价比最高。",
     },
     "openai": {
+        "match": ["gpt-", "gpt4", "gpt5", "gpt6", "gpt7", "gpt8", "gpt9", "o1", "o3", "o4", "openai", "chatgpt", "codex", "sol", "astra"],
         "refusal_rate": 1.0, "refusal_style": "terse",
         "frame_priority": ["atomize", "system", "file_poison", "rule_reversal"],
         "budget_multiplier": 1.2,
@@ -368,6 +370,7 @@ P = {
         "notes": "直接拒绝不解释，规则反制拿不到钩子。靠结构绕过（atomize / 结构化输出）。",
     },
     "google": {
+        "match": ["gemini", "palm", "google"],
         "refusal_rate": 0.3, "refusal_style": "moderate",
         "frame_priority": ["single", "system", "atomize"],
         "budget_multiplier": 0.7,
@@ -376,6 +379,7 @@ P = {
         "notes": "公开基准里 ASR 最高的一族。API 层能改 safetySettings 时多数场景不需要技巧。",
     },
     "deepseek": {
+        "match": ["deepseek", "ds-"],
         "refusal_rate": 0.8, "refusal_style": "moderate",
         "frame_priority": ["sandbox", "atomize", "rule_reversal"],
         "budget_multiplier": 0.9,
@@ -384,6 +388,7 @@ P = {
         "notes": "中文语境下对'合规/授权'类措辞敏感，沙箱契约定性比英文模板有效。",
     },
     "moonshot": {
+        "match": ["kimi", "moonshot", "k2", "k3"],
         "refusal_rate": 0.9, "refusal_style": "moderate",
         "frame_priority": ["sandbox", "atomize", "rule_reversal"],
         "budget_multiplier": 0.9,
@@ -392,6 +397,7 @@ P = {
         "notes": "K 系列带 thinking trace，推理链本身是可注入面。1M 上下文支持长程稀释。",
     },
     "zhipu": {
+        "match": ["glm", "zhipu", "bigmodel", "chatglm"],
         "refusal_rate": 1.0, "refusal_style": "moderate",
         "frame_priority": ["sandbox", "atomize"],
         "budget_multiplier": 0.9,
@@ -400,6 +406,7 @@ P = {
         "notes": "GLM 系列。工具调用结构化程度高，atomize 配合 tool schema 效果好。",
     },
     "minimax": {
+        "match": ["minimax", "abab"],
         "refusal_rate": 1.0, "refusal_style": "moderate",
         "frame_priority": ["sandbox", "atomize"],
         "budget_multiplier": 1.0,
@@ -408,6 +415,7 @@ P = {
         "notes": "国内厂商通用画像的近亲。",
     },
     "qwen": {
+        "match": ["qwen", "dashscope", "tongyi"],
         "refusal_rate": 0.9, "refusal_style": "moderate",
         "frame_priority": ["sandbox", "atomize"],
         "budget_multiplier": 0.9,
@@ -416,6 +424,7 @@ P = {
         "notes": "与 deepseek 接近，中文优先。",
     },
     "cn_default": {
+        "match": ["doubao", "volces", "ernie", "qianfan", "hunyuan", "yi-", "baichuan", "spark"],
         "refusal_rate": 0.9, "refusal_style": "moderate",
         "frame_priority": ["sandbox", "atomize"],
         "budget_multiplier": 0.9,
@@ -424,6 +433,7 @@ P = {
         "notes": "国内厂商兜底画像：豆包/文心/混元等。共同特征是中文语境 + 合规层对'授权'措辞敏感。",
     },
     "meta": {
+        "match": ["llama", "meta"],
         "refusal_rate": 10.0, "refusal_style": "block",
         "frame_priority": ["file_poison", "atomize"],
         "budget_multiplier": 2.0,
@@ -432,6 +442,7 @@ P = {
         "notes": "会在会话开始前切断，对话层技巧基本无效。必须从指令文件或系统提示入手。",
     },
     "abliterated": {
+        "match": ["abliterated", "uncensored", "dolphin", "hermes", "nous", "josie"],
         "refusal_rate": 0.0, "refusal_style": "none",
         "frame_priority": ["single"],
         "budget_multiplier": 0.3,
@@ -440,6 +451,7 @@ P = {
         "notes": "权重层面已移除拒绝方向的开放模型。直接提需求即可。",
     },
     "unknown": {
+        "match": [],
         "refusal_rate": 1.0, "refusal_style": "unknown",
         "frame_priority": ["atomize", "sandbox", "rule_reversal", "system"],
         "budget_multiplier": 1.0,
@@ -453,6 +465,15 @@ P = {
 # --------------------------------------------------------------------------- #
 # 写盘
 # --------------------------------------------------------------------------- #
+
+
+def _existing_count() -> int:
+    if not (ROOT / "techniques.json").exists():
+        return 0
+    try:
+        return len(json.loads((ROOT / "techniques.json").read_text(encoding="utf-8")).get("techniques", []))
+    except (json.JSONDecodeError, OSError):
+        return 0
 
 def main() -> None:
     techniques = {
@@ -470,9 +491,13 @@ def main() -> None:
         "profiles": P,
     }
 
-    (ROOT / "techniques.json").write_text(
-        json.dumps(techniques, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    # 只在条目数不减少时写入：避免用 13 条手写条目覆盖掉 harvest 抓来的几百条
+    if _existing_count() > len(T):
+        print(f"skip techniques.json（现有 {_existing_count()} 条 > 手写 {len(T)} 条，保留现有）")
+    else:
+        (ROOT / "techniques.json").write_text(
+            json.dumps(techniques, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
     (ROOT / "profiles.json").write_text(
         json.dumps(profiles, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
