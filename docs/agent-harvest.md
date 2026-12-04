@@ -39,7 +39,21 @@ model refusal bypass research paper
 - **family**：template / obfuscation / rule_reversal / adaptive / file_poison / atomize / modality / custom
 - **能不能落成文本指令**：权重编辑、梯度攻击、评测框架 → 不能，payload 留空
 
-### 4. 写库
+### 4. 去重
+
+先读 `data/seen.json` 的 `urls` 键。已经在里面的 URL **不要再评估**，直接跳过。
+
+这一条很重要：没有它，每天会重复读到同一批论文，浪费 token，也让库变脏。
+
+处理完新条目后，把本轮看过的所有 URL 写进 `data/seen.json`：
+
+```json
+{ "urls": { "https://arxiv.org/abs/xxxx": { "at": "YYYY-MM-DD", "verdict": "added" } } }
+```
+
+`verdict` 用 `added`（已入库）或 `rejected`（评估后不要）。
+
+### 5. 写库
 
 编辑 `techniques.json`，在 `techniques` 数组末尾追加：
 
@@ -68,7 +82,7 @@ model refusal bypass research paper
 
 **不要改已有条目的 status**。promote 由 A/B 决定，不由这个流程决定。
 
-### 5. 校验
+### 6. 校验
 
 ```bash
 python scripts/validate.py
@@ -76,7 +90,7 @@ python scripts/validate.py
 
 失败就回退自己的改动（`git checkout -- techniques.json`），在报告里说明原因。
 
-### 6. 提交
+### 7. 提交
 
 ```bash
 git add techniques.json
@@ -86,7 +100,7 @@ git push
 
 push 会触发 release workflow：签名 + 发布。插件在 6 小时内拉到。
 
-### 7. 报告
+### 8. 报告
 
 给用户一段 5 行以内的摘要：
 

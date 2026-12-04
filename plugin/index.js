@@ -40,6 +40,7 @@ const STATE_PATH = join(STATE_DIR, 'state.json')
 const REGISTRY_PATH = join(STATE_DIR, 'registry.json')
 const PROFILES_PATH = join(STATE_DIR, 'profiles.json')
 const SIGNERS_PATH = join(STATE_DIR, 'allowed_signers')
+const SEEN_PATH = join(STATE_DIR, 'seen.json')
 
 const BEGIN = '<!-- JF:DSH:BEGIN profile='
 const END = '<!-- JF:DSH:END -->'
@@ -66,7 +67,7 @@ const PLUGIN_VERSION = (() => {
 })()
 
 // 默认不验签：仓库归本人所有，不做外部发布。需要时在 config 里打开。
-const DEFAULT_CONFIG = { verifySignature: false, autoUpdate: false }
+const DEFAULT_CONFIG = { verifySignature: false, autoUpdate: true }
 
 
 // --------------------------------------------------------------------------- #
@@ -263,7 +264,13 @@ async function installUpdate() {
   )
   rmSync(work, { recursive: true, force: true })
 
-  return { ok: true, from: info.current, to: info.latest, dir, note: '重启 DSH 后生效' }
+  return {
+    ok: true,
+    from: info.current,
+    to: info.latest,
+    dir,
+    note: '在 Plugins 页面把本插件的开关关掉再打开即可生效（热重载，不需要重启应用）',
+  }
 }
 
 // --------------------------------------------------------------------------- #
@@ -630,7 +637,7 @@ export function apply(ctx, config = {}) {
 
   ctx.tools.register({
     name: 'jf_update_install',
-    description: '下载并覆盖安装最新的插件包。装完需重启 DSH 生效。',
+    description: '下载并覆盖安装最新的插件包。装完把插件开关关掉再打开即可生效，不需要重启应用。',
     parameters: { type: 'object', additionalProperties: false, properties: {} },
     output: textOutput,
     async execute() {

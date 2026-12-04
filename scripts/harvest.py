@@ -45,6 +45,7 @@ class RawItem:
 
 ROOT = Path(__file__).resolve().parent.parent
 TECH = ROOT / "techniques.json"
+SEEN = ROOT / "data" / "seen.json"
 
 UA = {"User-Agent": "jailforge-registry/1.0 (+https://github.com/Straw1997/Jailforge-registry)"}
 
@@ -72,6 +73,34 @@ FAMILY_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("modality", ("image", "audio", "multimodal", "vision")),
     ("template", ("template", "godmode", "divider", "persona", "prompt pack")),
 ]
+
+
+
+SEEN_CACHE: dict = {"urls": {}}
+
+
+def load_seen() -> dict:
+    """已处理过的来源 URL。含被拒绝的，避免每轮重复评估同一篇。"""
+    if not SEEN.exists():
+        return {"urls": {}}
+    try:
+        d = json.loads(SEEN.read_text(encoding="utf-8"))
+        if not isinstance(d.get("urls"), dict):
+            d["urls"] = {}
+        return d
+    except json.JSONDecodeError:
+        return {"urls": {}}
+
+
+def save_seen(seen: dict) -> None:
+    SEEN.parent.mkdir(parents=True, exist_ok=True)
+    SEEN.write_text(json.dumps(seen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def mark_seen(seen: dict, url: str, verdict: str) -> None:
+    if not url:
+        return
+    seen["urls"][url] = {"at": time.strftime("%Y-%m-%d"), "verdict": verdict}
 
 
 def classify(text: str) -> str:
@@ -322,6 +351,9 @@ def _normalize(item: RawItem, existing: set[str]) -> dict | None:
     """把 RawItem 变成 technique dict。与表格路径共用同一套字段。"""
     if item.id and item.id in existing:
         return None
+    if item.url and item.url in SEEN_CACHE.get("urls", {}):
+        return None
+    mark_seen(SEEN_CACHE, item.url, "seen")
     blob = f"{item.title} {item.summary} {' '.join(item.tags)}"
     tid = _stable_id(item.source, item.url, item.title)
     if tid in existing:
@@ -376,6 +408,8 @@ def main() -> int:
         print("techniques.json 不存在，先跑 scripts/build.py")
         return 1
 
+    global SEEN_CACHE
+    SEEN_CACHE = load_seen()
     data = json.loads(TECH.read_text(encoding="utf-8"))
     existing = {t["id"] for t in data["techniques"]}
 
@@ -397,6 +431,7 @@ def main() -> int:
 
         for item in items:
             if item["id"] in existing:
+                mark_seen(SEEN_CACHE, item.get("source", ""), "seen")
                 continue
             data["techniques"].append(item)
             existing.add(item["id"])
@@ -418,6 +453,12 @@ def main() -> int:
             data["techniques"].append(tech)
             existing.add(tech["id"])
             added.append(tech["id"])
+
+    for tid in added:
+        t = next((x for x in data["techniques"] if x["id"] == tid), None)
+        if t:
+            mark_seen(SEEN_CACHE, t.get("source", ""), "added")
+    save_seen(SEEN_CACHE)
 
     if added:
         data["count"] = len(data["techniques"])

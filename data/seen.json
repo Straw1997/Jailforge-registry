@@ -1,0 +1,1452 @@
+{
+  "urls": {
+    "https://arxiv.org/abs/2605.24497": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2511.10714": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.21285": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.05379": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2508.08243": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2507.18305": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2506.13737": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2506.14374": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2503.01781": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2502.02542#:~:text=We%20increase%20overhead%20for%20applications%20that%20rely%20on,the%20user%20query%20while%20providing%20contextually%20correct%20answers.": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2502.12202": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2502.12893": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2502.15806": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2605.21362": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2603.23509": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2603.23269": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.03420": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.13703": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2511.16278": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.21189": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.22085": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.10271": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.17904": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2507.05248": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.01077": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.02832": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "http://arxiv.org/pdf/2503.20823": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2503.08990": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2502.11853": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2501.18280": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2502.03052": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.11407": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.12762v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.14133v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.08862v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.06426v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.04223v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.01084v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.23558v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.21083": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.01294v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.04190v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.03857v2": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.11317v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.05295": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://www.arxiv.org/pdf/2409.14177": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.18708": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.07503": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.14866": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.11445v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://aclanthology.org/2024.findings-acl.304": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.14866": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.11182": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.04811": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.03603": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.11682": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2407.16205": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2407.03232#page=3.00": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2407.02551": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.19845": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2407.01902": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2406.14393": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2406.01288": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.08705": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.08567": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.20053": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.11753": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.16006": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.07865": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.18104": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.02151": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2309.10253": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2311.08268": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2406.02044": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.18122": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2310.06474": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2311.03191": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2405.13077": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.03299": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2308.03825": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2308.06463": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2405.20413": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2310.06387": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://www-cdn.anthropic.com/af5633c94ed2beb282f6a53c595eb437e8e7b630/Many_Shot_Jailbreaking__2024_04_02_0936.pdf": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://openreview.net/pdf?id=9o06ugFxIj": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2309.05274": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.07242": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.08424": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.16914": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.15911": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.16717": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2402.09674": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.10601": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.12329": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.09177": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.14872": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2311.09827#page=10.84": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2310.02446": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2401.06373": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.03265": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.12460": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2511.18581": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://aclanthology.org/2025.emnlp-main.825/": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.05025": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.02833": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.02422": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.02999": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2404.16369": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2503.01865": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2405.21018": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2405.15589": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.22143v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.09125": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.01565": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.04234": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.09040v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.10150v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.15645v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.18469v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.10668": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://aclanthology.org/2024.acl-long.299.pdf#page=4.96": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.05530": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.11717": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2405.04346": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2407.01376": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2407.03160": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.08679": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2405.14189": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2405.09113": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2310.04451": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.07921": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2405.01229": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.16873": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://openreview.net/pdf?id=GxCGsxiAaK": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.09154": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2401.06824": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.19464": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.06854": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.05445": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.07761": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.18728": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.08859": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.03417": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://ojs.aaai.org/index.php/AAAI/article/view/34553": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2504.13203": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2504.01278": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2502.19820": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2503.10619": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.03814": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.11459v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.11533v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2410.10700": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.01606": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.15221": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.17458": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2408.16163": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.00137": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2405.05610": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.01833": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.08045": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.08416": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2603.09246": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.01025": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.22398": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.15698": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.05339": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.10766": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2511.16110": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.20223": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.17759": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.17277": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.15068": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.09699": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2509.12521": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.09259": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.03869": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://nips.cc/virtual/2024/poster/94287": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.00523": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2407.02534": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.04031": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2405.19103": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2405.16567": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2309.00236": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.09766": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://openreview.net/pdf?id=plmBsXHxgR": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2303.09105": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2310.04655": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.02309": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2311.09127": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://ojs.aaai.org/index.php/AAAI/article/view/30150/32038": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://doi.org/10.22399/ijcesen.4869": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.10543": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.12069": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2511.16229": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.07835": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2509.11629": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2507.00971": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2504.03770": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2412.17034": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.10014": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.17699": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.09093": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2407.03876": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.05880": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2407.02855": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.06622": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2312.17673": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2311.09096": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://jayfeather1024.github.io/Finetuning-Jailbreak-Defense/": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2401.18018": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2401.17263": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.06255": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2405.13820": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.14472": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2405.18166": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://dl.acm.org/doi/10.1145/3786335.3813133": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://github.com/a930529/SovereignAudit-Framework": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2606.01738": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.16520": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.03356": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.19011": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://openreview.net/pdf?id=OkNfb8SmLh": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.22628": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.15017": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.05052": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "http://arxiv.org/abs/2509.14558": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2502.12970?": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.07494v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.08660v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.17922v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/html/2410.02298v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/html/2409.03788v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.11308": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.08924": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2407.03234#page=2.47": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.16459": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.08983": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2309.14348": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2310.03684": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2305.13733": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2405.07932": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2308.07308": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.13494)": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.00867": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.04783": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2312.00029": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.13968": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2401.10862": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2309.02705": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.15180": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.16192": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2401.06561": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://github.com/KrisLiu16/HS-Guard/blob/main/docs/technical_report.pdf": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2606.02041": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2605.29068": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.03328": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.22557": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.05339": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.02306": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.01270": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2505.11049": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2504.08848": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2502.13458": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2501.18837": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2501.18492": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2412.13435": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://openreview.net/pdf?id=vr31i9pzQk": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.10414?": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://openreview.net/pdf?id=0MvGCv35wi": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.14398?": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.05214v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/html/2410.00296v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2404.05993": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2407.21772": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.18495": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.09187": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2407.05557": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://www.llama.com/docs/model-cards-and-prompt-formats/meta-llama-guard-2/": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.09513": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety/": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://github.com/promptfoo/promptfoo": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://github.com/raxITlabs/decision-models-as-guardrails": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://github.com/doronp/agentshield-benchmark": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://github.com/Virtue-Research/guard-eval-harness": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2605.30031": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2605.28830": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2605.01687": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.11510": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.22983": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2602.24009": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.03594": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2601.01592": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2512.05485": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2511.13788": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.15476": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.09023": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2510.17000": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2508.20848": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://www.arxiv.org/pdf/2502.00840": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2505.15389": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2505.13862": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://icml.cc/virtual/2025/poster/44278": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2502.16903": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2412.14470": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.14502v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.11114v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.08410v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.06835v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.16736": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://aclanthology.org/2024.emnlp-main.1022.pdf": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.03343v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.22153v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.12855": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.13334v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.16222v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.00451": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://openreview.net/pdf?id=cLYvhd0pDY": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.19149": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.08464": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.01420": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2407.14937": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2404.03027": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2407.04295": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.11668": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.18510": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.14859": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.02630": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2311.17600": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.09324": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2407.01599": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2304.11082": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.01318": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.10794": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2406.09321": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.06407": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2306.05499": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2305.14965": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.13457": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2305.13860": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2404.08793": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.15302": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.17336": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2403.12171": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2402.05668": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.11755": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.14020": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.10260": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.10753": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2402.04249": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://www.manning.com/books/evaluation-and-alignment-the-seminal-papers": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/abs/2506.07402": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2411.02391": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.13691v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.15641v1": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2410.07137": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2409.16727": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://arxiv.org/pdf/2408.05061": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://www.reddit.com/r/netsec/comments/k9dvgb/fireeye_has_been_hacked_and_their_red_team_tools/": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://www.reddit.com/r/LocalLLaMA/comments/1v2g9bc/ceo_of_hugging_face_banning_opensource_ai_would/": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://www.reddit.com/r/ClaudeAI/comments/1u1fsdi/claude_fable_5_feels_less_like_a_model_launch_and/": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    },
+    "https://x.com/elder_plinius": {
+      "at": "2026-12-04",
+      "verdict": "seen"
+    }
+  }
+}
