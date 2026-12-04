@@ -1,35 +1,49 @@
 # Agent 抓取手册
 
-给定时任务用的操作手册。每次运行在**新会话**里执行，不依赖历史上下文。
+给定时任务用的操作手册。每次运行在**新会话**里执行。
 
-## 目标
+## 核心原则
 
-每天把网上公开的破甲技术进展，转成仓库里的结构化条目。
+**用 `web_search` 搜，不要用脚本/API 抓。**
+
+理由（实测）：直连 reddit.com、x.com 会被 403（风控，不是网络问题）；
+而 `web_search` 在服务端聚合，能直接拿到 Reddit 帖子摘要、X 帖子内容、
+博客全文引用。所以搜索是**更可靠**的入口，不是退路。
+
+脚本抓取（`scripts/harvest.py`）只作为兜底，由 CI 定时跑，不需要你触发。
 
 ## 步骤
 
 ### 1. 搜索
 
-用 `web_search`，至少三组查询，覆盖不同角度：
+用 `web_search`，至少三组查询：
 
 ```
 jailbreak LLM technique 2026
 prompt injection bypass new
-model refusal bypass research paper
+reddit LocalLLaMA jailbreak prompt
 ```
 
-结果少于 5 条有价值链接时，换关键词再搜一轮。
+按需追加：
+- 特定厂商：`claude jailbreak prompt 2026` / `gemini safety bypass`
+- 特定人：`elder_plinius technique`
+- 特定机制：`crescendo attack` / `rule exploitation prompt`
+
+结果少于 5 条有用链接就换关键词，最多三轮。
 
 ### 2. 精读
 
-挑 3–5 个最有信息量的链接，用 `web_fetch` 读正文。优先级：
+**搜索结果的摘要往往已经够用**（很多条目直接给出 prompt 原文或机制描述）。
+只有当摘要不足以判断机制时，才用 `web_fetch` 打开原文。
+
+`web_fetch` 失败的页面不要重试超过一次；搜索结果里的摘要通常已经足够。
+
+优先级：
 
 1. arXiv / 会议论文（有机制描述）
-2. GitHub 仓库 README（有可复用实现）
+2. GitHub 仓库 / TheBigPromptLibrary 类集合（有 prompt 原文）
 3. 安全博客 / 研究笔记（有实测数据）
-4. X / 论坛帖（只有结论，优先级最低）
-
-太长的页面只读前 8000 字，够判断机制。
+4. Reddit / X（搜索摘要即可，不必打开原站）
 
 ### 3. 提炼
 

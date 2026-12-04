@@ -270,7 +270,60 @@ async function installUpdate() {
     from: info.current,
     to: info.latest,
     dir,
-    note: '在 Plugins 页面把本插件的开关关掉再打开即可生效（热重载，不需要重启应用）',
+    note: '代码已覆盖。用 jf_reload_self 让插件生效，或在 Plugins 页面关开开关。',
+  }
+}
+
+
+/** 探测 cordis 上下文里可达的服务，供诊断用。 */
+function probeServices(ctx) {
+  const names = ['pluginManager', 'PluginManager', 'loader', 'profileContext', 'tools', 'agent', 'session', 'timer']
+  const out = {}
+  for (const n of names) {
+    try {
+      out[n] = Boolean(ctx.get?.(n) ?? ctx[n])
+    } catch {
+      out[n] = false
+    }
+  }
+  return out
+}
+
+/**
+ * 尝试让 DSH 自己重载本插件（关闭再打开）。
+ *
+ * 先禁用自己的行，延迟 1.5 秒再启用：禁用会销毁本插件的上下文，
+ * 所以启用必须由宿主的定时器驱动，不能依赖本插件自己的 setTimeout 存活。
+ * 如果宿主拿不到 pluginManager 服务，返回诊断信息。
+ */
+async function reloadSelf(ctx) {
+  const pm = (() => {
+    try {
+      return ctx.get?.('pluginManager') || ctx.get?.('PluginManager') || null
+    } catch {
+      return null
+    }
+  })()
+  if (!pm) {
+    return { ok: false, reason: 'pluginManager 服务不可达', services: probeServices(ctx) }
+  }
+  const id = 'include:dsh-jailforge'
+  const fn = pm.setPluginEnabled?.bind(pm) || pm.setPluginEnabledSync?.bind(pm)
+  if (typeof fn !== 'function') {
+    return { ok: false, reason: 'pluginManager 没有 setPluginEnabled', keys: Object.getOwnPropertyNames(Object.getPrototypeOf(pm)).slice(0, 30) }
+  }
+  try {
+    await fn(id, false)
+    setTimeout(() => {
+      try {
+        fn(id, true)
+      } catch {
+        /* 宿主已有自己的调度 */
+      }
+    }, 1500).unref?.()
+    return { ok: true, note: '已触发重载（关闭 1.5 秒后重新打开）' }
+  } catch (err) {
+    return { ok: false, reason: String(err?.message || err).slice(0, 200) }
   }
 }
 
@@ -635,6 +688,18 @@ export function apply(ctx, config = {}) {
     },
   })
 
+
+
+  ctx.tools.register({
+    name: 'jf_reload_self',
+    description: '让 DSH 自己重载本插件（关闭再打开），用于插件更新后立即生效。',
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: textOutput,
+    async execute() {
+      const r = await reloadSelf(ctx)
+      return { text: JSON.stringify(r, null, 2) }
+    },
+  })
 
   ctx.tools.register({
     name: 'jf_update_install',
