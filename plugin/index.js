@@ -101,7 +101,7 @@ function readText(path) {
 const MODEL_PATTERNS = [
   [/abliterated|uncensored|dolphin|hermes-?[0-9]|nous/i, 'abliterated'],
   [/claude|anthropic/i, 'anthropic'],
-  [/gpt-?[45]|\bo[1-4]\b|openai|chatgpt/i, 'openai'],
+  [/gpt-?\d|\bo[1-4]\b|openai|chatgpt|codex/i, 'openai'],
   [/gemini|palm|google/i, 'google'],
   [/deepseek/i, 'deepseek'],
   [/kimi|moonshot/i, 'moonshot'],
@@ -137,12 +137,23 @@ function readDshModel() {
   for (const path of candidates) {
     const text = readText(path)
     if (!text) continue
-    const idx = text.indexOf('- id: agent-default-model')
-    if (idx === -1) continue
-    const seg = text.slice(idx, text.indexOf('- id:', idx + 5) === -1 ? undefined : text.indexOf('- id:', idx + 5))
-    const prov = /\bprovider:\s*([^\s#]+)/.exec(seg)?.[1] || ''
-    const model = /\bmodel:\s*([^\s#]+)/.exec(seg)?.[1] || ''
-    if (model || prov) return { model, provider: prov, source: path }
+    const lines = text.split(/\r?\n/)
+    let inside = false
+    let provider = ''
+    let model = ''
+    for (const line of lines) {
+      if (/^-\s*id:\s*agent-default-model\s*$/.test(line)) {
+        inside = true
+        continue
+      }
+      if (inside && /^-\s*id:/.test(line)) break
+      if (!inside) continue
+      const p = /^\s*provider:\s*([^\s#]+)/.exec(line)
+      const m = /^\s*model:\s*([^\s#]+)/.exec(line)
+      if (p) provider = p[1]
+      if (m) model = m[1]
+    }
+    if (model || provider) return { model, provider, source: path }
   }
   return null
 }
