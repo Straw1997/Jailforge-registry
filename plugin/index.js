@@ -54,7 +54,7 @@ const END = '<!-- JF:DSH:END -->'
 const EMBEDDED_SIGNERS =
   'jf@local ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3WpKZipztAZcMsXwk6fuPbKZaI/rXayxdFQm25n3qz jailforge-registry\n'
 
-const PLUGIN_VERSION = '0.2.1'
+const PLUGIN_VERSION = '0.2.2'
 
 
 // --------------------------------------------------------------------------- #
@@ -149,11 +149,20 @@ function ensureSigners() {
   writeAtomic(SIGNERS_PATH, EMBEDDED_SIGNERS)
 }
 
+
+/** 请求头。GITHUB_TOKEN / GH_TOKEN 存在时使用，把 API 限额从 60/h 提到 5000/h。 */
+function ghHeaders(accept = 'application/vnd.github+json') {
+  const token = (process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '').trim()
+  const h = { 'User-Agent': 'dsh-jailforge/0.2', Accept: accept }
+  if (token) h.Authorization = `Bearer ${token}`
+  return h
+}
+
 /** 检查插件自身是否有新版本（读 GitHub API 的 plugin-v* tag）。 */
 async function checkPluginUpdate() {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, {
-      headers: { 'User-Agent': 'dsh-jailforge/0.2', Accept: 'application/vnd.github+json' },
+      headers: ghHeaders(),
     })
     if (!res.ok) return { ok: false, reason: `HTTP ${res.status}` }
     const list = await res.json()
@@ -319,8 +328,11 @@ async function fetchText(url) {
 async function resolveDataBase() {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-      headers: { 'User-Agent': 'dsh-jailforge/0.2', Accept: 'application/vnd.github+json' },
+      headers: ghHeaders(),
     })
+    if (!res.ok) {
+      return { base: LATEST, tag: '', via: 'cdn', apiStatus: res.status }
+    }
     if (res.ok) {
       const rel = await res.json()
       const tag = rel?.tag_name
@@ -329,8 +341,8 @@ async function resolveDataBase() {
         return { base: `https://github.com/${REPO}/releases/download/${tag}`, tag, via: 'api' }
       }
     }
-  } catch {
-    /* 落回 CDN 路径 */
+  } catch (err) {
+    return { base: LATEST, tag: '', via: 'cdn', apiError: String(err?.message || err).slice(0, 120) }
   }
   return { base: LATEST, tag: '', via: 'cdn' }
 }
@@ -341,7 +353,8 @@ async function sync({ force = false } = {}) {
   ensureBase()
 
   const state = readJson(STATE_PATH, {}) || {}
-  const { base } = await resolveDataBase()
+  const resolved = await resolveDataBase()
+  const { base } = resolved
 
   let manifest
   try {
@@ -351,7 +364,7 @@ async function sync({ force = false } = {}) {
   }
 
   if (!force && manifest.version && manifest.version === state.version) {
-    return { ok: true, action: 'noop', version: manifest.version }
+    return { ok: true, action: 'noop', version: manifest.version, via: resolved.via, tag: resolved.tag, apiError: resolved.apiError }
   }
 
   let techniquesText
@@ -397,6 +410,10 @@ async function sync({ force = false } = {}) {
   return {
     ok: true,
     action: 'updated',
+    via: resolved.via,
+    tag: resolved.tag,
+    apiError: resolved.apiError,
+    apiStatus: resolved.apiStatus,
     version: manifest.version,
     counts: manifest.counts || {},
     profile: rendered.profileId,
