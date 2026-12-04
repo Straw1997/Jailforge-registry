@@ -475,6 +475,18 @@ def _existing_count() -> int:
     except (json.JSONDecodeError, OSError):
         return 0
 
+def _load_overrides() -> dict:
+    path = ROOT / "data" / "model_overrides.json"
+    if not path.exists():
+        return {}
+    try:
+        import json as _j
+        d = _j.loads(path.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
 def main() -> None:
     techniques = {
         "version": 2,
@@ -483,6 +495,16 @@ def main() -> None:
         "count": len(T),
         "techniques": T,
     }
+    # 把每天发现的模型关键词并进 match
+    ov = _load_overrides()
+    for fam, keys in ov.items():
+        if fam in P and isinstance(keys, list):
+            base = P[fam].get("match", [])
+            for k in keys:
+                if k and k not in base:
+                    base.append(k)
+            P[fam]["match"] = base
+
     profiles = {
         "version": 2,
         "release": time.strftime("%Y.%m.%d"),

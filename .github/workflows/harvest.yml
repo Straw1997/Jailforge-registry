@@ -38,6 +38,17 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/ai_search.py
 
+      - name: Discover new models
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/discover_models.py
+
+      - name: Merge model overrides
+        run: |
+          python scripts/merge_models.py
+          python scripts/build.py
       - name: Harvest public sources
         id: harvest
         run: python scripts/harvest.py
