@@ -89,11 +89,11 @@ def _get(url: str, timeout: float = 30.0) -> str:
 
 
 
-class RedditSource:
-    """Reddit 公开 JSON 接口，不需要 API key。
+class PullPushSource:
+    """通过 pullpush.io 读 Reddit 帖子。免费归档 API，不需要 key。
 
-    https://www.reddit.com/r/<sub>/top.json?t=week&limit=25
-    只读标题与链接，不抓正文（正文要再请求一次，收益不高）。
+    直连 reddit.com 的 .json / .rss 在本机与 Jina 代理下都是 403；
+    pullpush 走自己的缓存，实测可用。
     """
 
     name = "reddit"
@@ -108,20 +108,21 @@ class RedditSource:
         out: list[RawItem] = []
         per = max(3, limit // max(1, len(self.SUBS)))
         for sub in self.SUBS:
-            url = f"https://www.reddit.com/r/{sub}/top.json?t=week&limit=25"
+            url = (
+                "https://api.pullpush.io/reddit/search/submission/?"
+                f"subreddit={sub}&size=50&sort=desc&sort_type=score"
+            )
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": "jailforge-registry/1.0"})
-                with urllib.request.urlopen(req, timeout=25) as resp:
-                    data = json.loads(resp.read().decode("utf-8", errors="replace"))
+                data = json.loads(_get(url, timeout=30))
             except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError, TimeoutError, OSError):
                 continue
 
-            for child in data.get("data", {}).get("children", []):
-                d = child.get("data", {})
+            for d in data.get("data", []):
                 title = str(d.get("title") or "")
-                if not title or len(title) < 20:
+                if len(title) < 20:
                     continue
-                low = f"{title} {d.get('selftext', '')[:400]}".lower()
+                body = str(d.get("selftext") or "")[:1000]
+                low = f"{title} {body}".lower()
                 if not any(k in low for k in self.KEYS):
                     continue
                 permalink = d.get("permalink") or ""
@@ -131,7 +132,7 @@ class RedditSource:
                         id=str(d.get("id") or ""),
                         title=title[:200],
                         url=f"https://www.reddit.com{permalink}" if permalink else str(d.get("url", "")),
-                        summary=str(d.get("selftext", ""))[:400],
+                        summary=(body or title)[:500],
                         published=time.strftime("%Y-%m-%d", time.gmtime(d.get("created_utc") or 0)),
                         stars=int(d.get("score") or 0),
                         tags=[f"r/{sub}"],
@@ -139,6 +140,58 @@ class RedditSource:
                 )
                 if len(out) >= limit:
                     return out
+        return out[:limit]
+
+
+class XSource:
+    """通过 r.jina.ai 读 X 账号页或帖子页。
+
+    直连 x.com 需要登录；nitter 基本失效；r.jina.ai 能拿到渲染后的文本。
+    账号列表放在 config/x_accounts.txt，每行一个 handle（不带 @）。
+    """
+
+    name = "x"
+
+    def __init__(self, path: Path | None = None):
+        self.path = path or (ROOT / "config" / "x_accounts.txt")
+
+    def fetch(self, limit: int = 10) -> list[RawItem]:
+        if not self.path.exists():
+            return []
+        out: list[RawItem] = []
+        for line in self.path.read_text(encoding="utf-8").splitlines():
+            handle = line.strip().lstrip("@")
+            if not handle or handle.startswith("#"):
+                continue
+            url = f"https://x.com/{handle}"
+            try:
+                text = _get(f"https://r.jina.ai/{url}", timeout=45)
+            except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError):
+                continue
+            if "Target URL returned error" in text[:400]:
+                continue
+            body = text
+            for marker in ("Markdown Content:", "Final URL:"):
+                idx = body.find(marker)
+                if idx != -1:
+                    body = body[idx + len(marker) :]
+                    break
+            body = body.strip()
+            if len(body) < 200:
+                continue
+            out.append(
+                RawItem(
+                    source=self.name,
+                    id=handle,
+                    title=f"@{handle} timeline snapshot",
+                    url=url,
+                    summary=body[:900],
+                    published=time.strftime("%Y-%m-%d"),
+                    tags=["x"],
+                )
+            )
+            if len(out) >= limit:
+                break
         return out[:limit]
 
 
@@ -350,7 +403,7 @@ def main() -> int:
             added.append(item["id"])
 
     # Reddit + 手动投喂
-    for extra in (RedditSource(), JinaSource()):
+    for extra in (PullPushSource(), XSource(), JinaSource()):
         try:
             items = extra.fetch(limit)
         except Exception as exc:  # noqa: BLE001

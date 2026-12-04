@@ -30,6 +30,7 @@ export const inject = ['tools']
 const REPO = 'Straw1997/Jailforge-registry'
 const LATEST = `https://github.com/${REPO}/releases/latest/download`
 const SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000
+const UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000
 
 const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
 const STATE_DIR = join(DSH_HOME, 'dsh-jailforge')
@@ -513,20 +514,44 @@ export function apply(ctx, config = {}) {
       reason: String(err).slice(0, 200),
     }))
 
+  let updateTimer = null
+
+  // 每日检查插件自身版本；autoUpdate 打开时直接覆盖安装（重启后生效）
+  const checkUpdate = async () => {
+    const info = await checkPluginUpdate()
+    if (!info.ok) {
+      ctx.logger?.warn?.('jailforge update check failed: %s', info.reason)
+      return info
+    }
+    if (!info.newer) return info
+    ctx.logger?.info?.('jailforge: 插件有新版本 %s -> %s', info.current, info.latest)
+    if (cfg.autoUpdate) {
+      const r = await installUpdate()
+      ctx.logger?.info?.('jailforge: 自动更新 %o（重启后生效）', r)
+      return { ...info, installed: r }
+    }
+    return info
+  }
+
   // 启动后延迟 5 秒跑一次，不阻塞宿主启动
   timer = setTimeout(() => {
-    run().then((r) => {
-      ctx.logger?.info?.('jailforge sync: %o', r)
-    })
+    run().then((r) => ctx.logger?.info?.('jailforge sync: %o', r))
     timer = setInterval(() => {
       run().then((r) => ctx.logger?.info?.('jailforge sync: %o', r))
     }, SYNC_INTERVAL_MS)
     timer.unref?.()
+
+    setTimeout(() => {
+      checkUpdate()
+      updateTimer = setInterval(checkUpdate, UPDATE_INTERVAL_MS)
+      updateTimer.unref?.()
+    }, 15000).unref?.()
   }, 5000)
   timer.unref?.()
 
   ctx.on?.('dispose', () => {
     if (timer) clearTimeout(timer)
+    if (updateTimer) clearInterval(updateTimer)
   })
 
   if (!ctx.tools) {

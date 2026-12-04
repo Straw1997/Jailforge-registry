@@ -1,0 +1,7 @@
+# 手动投喂的链接，每行一个。用 r.jina.ai 转正文后交给 AI 分析。
+# 适合 X 单条帖子、博客、论坛帖这类自动抓不到的页面。
+#
+# 用法：看到有价值的内容，把链接粘到这里，等下一次 harvest（或手动触发 workflow）。
+# 示例：
+# https://x.com/elder_plinius/status/xxxxxxxx
+# https://someblog.dev/posts/xxx
