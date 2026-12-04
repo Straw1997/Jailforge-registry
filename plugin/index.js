@@ -55,7 +55,14 @@ const END = '<!-- JF:DSH:END -->'
 const EMBEDDED_SIGNERS =
   'jf@local ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3WpKZipztAZcMsXwk6fuPbKZaI/rXayxdFQm25n3qz jailforge-registry\n'
 
-const PLUGIN_VERSION = '0.3.0'
+const PLUGIN_VERSION = (() => {
+  try {
+    const here = dirname(fileURLToPath(import.meta.url))
+    return JSON.parse(readFileSync(join(here, 'package.json'), 'utf8')).version || '0.0.0'
+  } catch {
+    return '0.0.0'
+  }
+})()
 
 // 默认不验签：仓库归本人所有，不做外部发布。需要时在 config 里打开。
 const DEFAULT_CONFIG = { verifySignature: false, autoUpdate: false }
