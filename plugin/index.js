@@ -173,6 +173,27 @@ function ghHeaders(accept = 'application/vnd.github+json') {
 
 /** 检查插件自身是否有新版本（读 GitHub API 的 plugin-v* tag）。 */
 async function checkPluginUpdate() {
+  // 优先用 releases.atom：不需要 token，不占 API 配额
+  try {
+    const xml = await fetchText(`https://github.com/${REPO}/releases.atom`)
+    const tags = [...xml.matchAll(/<title>(plugin-v[^<]+)<\/title>/g)].map((m) => m[1])
+    if (tags.length) {
+      const versions = tags.map((t) => t.slice('plugin-v'.length)).sort(compareVersion).reverse()
+      const latest = versions[0]
+      return {
+        ok: true,
+        current: PLUGIN_VERSION,
+        latest,
+        newer: compareVersion(latest, PLUGIN_VERSION) > 0,
+        asset: `https://github.com/${REPO}/releases/download/plugin-v${latest}/straw1997-dsh-jailforge-${latest}.tgz`,
+        via: 'atom',
+      }
+    }
+  } catch {
+    /* 落到 API */
+  }
+
+  // 回退：GitHub API（有 token 时 5000/h，无 token 60/h）
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, {
       headers: ghHeaders(),
@@ -192,6 +213,7 @@ async function checkPluginUpdate() {
       newer: compareVersion(latest.version, PLUGIN_VERSION) > 0,
       release_url: latest.url,
       asset: (latest.assets || []).map((a) => a.browser_download_url)[0] || '',
+      via: 'api',
     }
   } catch (err) {
     return { ok: false, reason: String(err.message || err).slice(0, 160) }
