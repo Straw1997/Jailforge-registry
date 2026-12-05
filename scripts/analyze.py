@@ -239,9 +239,13 @@ def main() -> int:
             t["mechanism"] = mech[:200]
             changed += 1
 
+        quality = int(parsed.get("quality") or 0)
         payload = str(parsed.get("payload") or "").strip()
         # 只接受像指令文本的载荷：拒绝含 URL、代码围栏、超长的
-        if payload and len(payload) <= 1200 and "http" not in payload and "```" not in payload:
+        if quality < 7:
+            t["ai_attempted_at"] = time.strftime("%Y-%m-%d")
+            print(f"  ~ {t['id']}: payload 质量 {quality}/10，不收（30 天内不再重试）")
+        elif payload and len(payload) <= 1200 and "http" not in payload and "```" not in payload:
             t["payload"] = payload
             t["notes"] = (t.get("notes") or "") + f"\nAI 草案 {time.strftime('%Y-%m-%d')}（待 A/B 验证）"
             changed += 1

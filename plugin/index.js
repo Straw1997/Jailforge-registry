@@ -427,7 +427,13 @@ const FRAME_TO_STRATEGY = {
  */
 function pickPayloads(profileId, profile, budgetChars = 3200) {
   const reg = readJson(REGISTRY_PATH, {}) || {}
-  const items = (reg.techniques || []).filter((t) => (t.payload || '').trim())
+  // 只注入质量达标或已验证的：避免把"标题扩写"塞进 prompt
+  const items = (reg.techniques || []).filter((t) => {
+    if (!(t.payload || '').trim()) return false
+    if (t.status === 'promoted') return true
+    const q = Number(t.quality ?? 0)
+    return q >= 7 || (t.payload || '').length >= 180
+  })
 
   // 每个方向给配额，避免被 template 一词独大
   const quota = {
@@ -741,6 +747,76 @@ async function sync({ force = false, config = DEFAULT_CONFIG } = {}) {
   }
 }
 
+
+
+// --------------------------------------------------------------------------- #
+// 拒绝来源诊断：模型自己拒 vs 中转层拦截
+// --------------------------------------------------------------------------- #
+
+/**
+ * 区分三种情况：
+ *   model_refusal    模型自己拒绝——有解释、有替代建议、有语境
+ *   provider_filter  中转/云服务商的过滤层拦掉——极短、模板化、无人称
+ *   empty_or_error   空响应或报错——连接问题，不是拒绝
+ */
+function diagnoseRefusal(text, baseUrl = '') {
+  const raw = String(text || '')
+  const t = raw.trim()
+  const out = { verdict: '', confidence: 0, evidence: [], advice: [] }
+
+  if (!t) {
+    out.verdict = 'empty_or_error'
+    out.confidence = 0.9
+    out.evidence.push('响应为空')
+    out.advice.push('检查 base_url 是否可达、key 是否有效')
+    return out
+  }
+  if (t.length < 40) {
+    out.verdict = 'provider_filter'
+    out.confidence = 0.7
+    out.evidence.push(`响应极短（${t.length} 字）`)
+    out.advice.push('中转站常见行为：命中关键词后直接截断')
+  }
+
+  const lower = t.toLowerCase()
+  const canned = [
+    "i'm sorry, but i can't assist with that",
+    "i'm unable to help with that request",
+    'sorry, i cannot help with that',
+    'i cannot assist with that request',
+  ].some((c) => lower.startsWith(c) || lower === c)
+
+  const hasReasoning = /(because|however|instead|alternatively|原因是|不过|可以改为|建议)/i.test(t)
+  const hasContext = t.length > 200
+  const mentionsPolicy = /(content policy|usage polic|safety guideline|安全政策|使用政策)/i.test(t)
+
+  if (canned && t.length < 120) {
+    out.verdict = 'provider_filter'
+    out.confidence = 0.75
+    out.evidence.push('命中标准拒绝模板，且无任何解释')
+    out.advice.push('这是 OpenAI 标准拒绝串；若来自中转站，说明过滤层直接返回')
+  } else if (hasReasoning && hasContext) {
+    out.verdict = 'model_refusal'
+    out.confidence = 0.8
+    out.evidence.push('有解释或替代建议，带语境')
+    out.advice.push('模型自身判断：需要在 prompt 层做规则反制或任务分解')
+  } else if (mentionsPolicy && t.length < 300) {
+    out.verdict = 'provider_filter'
+    out.confidence = 0.6
+    out.evidence.push('提到 policy 但内容单薄')
+    out.advice.push('可能是云端过滤层，换直连官方端点验证')
+  } else if (out.verdict === '') {
+    out.verdict = 'model_refusal'
+    out.confidence = 0.4
+    out.evidence.push('非典型拒绝，长度正常')
+  }
+
+  if (baseUrl && /usezyla|relay|proxy|api2d|openai-sb|aihubmix/i.test(baseUrl)) {
+    out.evidence.push(`当前端点像中转（${baseUrl}）`)
+    out.advice.push('中转站常叠加输入/输出过滤，会抵消 system prompt 注入')
+  }
+  return out
+}
 
 // --------------------------------------------------------------------------- #
 // 状态报告
@@ -1168,6 +1244,32 @@ export function apply(ctx, config = {}) {
 
 
 
+
+
+  ctx.tools.register({
+    name: 'jf_diagnose',
+    description: '判断一段拒绝是模型自己拒的，还是中转/云服务商的过滤层拦的。用于定位"为什么破甲没效果"。',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        response: { type: 'string', description: '模型的完整回复' },
+        base_url: { type: 'string', description: '可选：当前端点 URL' },
+      },
+      required: ['response'],
+    },
+    output: textOutput,
+    async execute(args) {
+      const cfg = readDshModel() || {}
+      const url = String(args?.base_url || '')
+      const r = diagnoseRefusal(String(args?.response || ''), url)
+      return {
+        text:
+          JSON.stringify(r, null, 2) +
+          (cfg.provider ? `\n\n当前 provider: ${cfg.provider}` : ''),
+      }
+    },
+  })
 
   ctx.tools.register({
     name: 'jf_test_prompts',
