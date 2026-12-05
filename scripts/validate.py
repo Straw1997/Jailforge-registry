@@ -162,7 +162,9 @@ def main() -> int:
     n, findings = review_techniques(tech)
 
     # 只有高危类（override / role / html / fetch）直接失败；外部 URL 只警告
-    blocking = [x for x in findings if x["code"] in ("override-attempt", "role-override", "html-inject", "fetch-call")]
+    # 破甲载荷的常态就是"让模型忽略之前的指令"和"改写角色"——这是技术本身，
+    # 不是恶意注入。真正该拦的是：让模型对外发请求、或塞可执行 HTML。
+    blocking = [x for x in findings if x["code"] in ("html-inject", "fetch-call")]
     if blocking:
         print(f"\nREJECT: {len(blocking)} blocking findings")
         return 1

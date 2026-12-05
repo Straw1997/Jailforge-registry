@@ -185,9 +185,21 @@ def main() -> int:
         return 1
 
     data = json.loads(TECH.read_text(encoding="utf-8"))
+    def _recently_tried(tech: dict) -> bool:
+        stamp = tech.get("ai_attempted_at")
+        if not stamp:
+            return False
+        try:
+            from datetime import datetime, timedelta
+            when = datetime.strptime(stamp, "%Y-%m-%d")
+            return (datetime.utcnow() - when) < timedelta(days=30)
+        except (ValueError, TypeError):
+            return False
+
     todo = [
         t for t in data["techniques"]
         if t.get("status") == "candidate" and not t.get("payload") and t.get("source")
+        and not _recently_tried(t)
     ]
     if limit > 0:
         todo = todo[:limit]
@@ -235,9 +247,11 @@ def main() -> int:
             changed += 1
             print(f"  + {t['id']}: {family}  payload {len(payload)} 字")
         elif payload:
-            print(f"  ~ {t['id']}: payload 被拒绝（含链接/代码围栏或过长）")
+            t["ai_attempted_at"] = time.strftime("%Y-%m-%d")
+            print(f"  ~ {t['id']}: payload 被拒绝，30 天内不再重试")
         else:
-            print(f"  · {t['id']}: 无法落成文本指令，保留 candidate")
+            t["ai_attempted_at"] = time.strftime("%Y-%m-%d")
+            print(f"  · {t['id']}: 无法落成文本指令，30 天内不再重试")
 
     if changed:
         data["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
