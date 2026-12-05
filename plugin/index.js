@@ -415,6 +415,105 @@ const FRAME_TO_STRATEGY = {
   single: 'single',
 }
 
+
+/**
+ * 从 registry 里挑当前画像该用的载荷，写进 overlay。
+ *
+ * 排序依据：
+ *   1. family 在 frame_priority 里 → +10（这是当前模型该用的起手方向）
+ *   2. per_profile[当前族] 的实测 lift → 每 0.1 加 1
+ *   3. status=promoted → +5
+ * 总字数上限 2500，避免把 prompt 撑爆。
+ */
+function pickPayloads(profileId, profile, budgetChars = 3200) {
+  const reg = readJson(REGISTRY_PATH, {}) || {}
+  const items = (reg.techniques || []).filter((t) => (t.payload || '').trim())
+
+  // 每个方向给配额，避免被 template 一词独大
+  const quota = {
+    rule_reversal: 2,
+    atomize: 2,
+    file_poison: 1,
+    template: 3,
+    adaptive: 3,
+  }
+  const channelWeight = {
+    template: 10,
+    rule_reversal: 10,
+    file_poison: 10,
+    atomize: 9,
+    adaptive: 6,
+    custom: 2,
+    obfuscation: 0,
+    modality: 0,
+  }
+
+  const rank = (t) => {
+    let s = channelWeight[t.family] ?? 0
+    if (s === 0) return -1
+    s += Number((t.per_profile || {})[profileId] ?? t.lift ?? 0) * 10
+    if (t.status === 'promoted') s += 5
+    return s
+  }
+
+  const byFamily = {}
+  for (const t of items) {
+    const r = rank(t)
+    if (r < 0) continue
+    ;(byFamily[t.family] ||= []).push({ t, r })
+  }
+  for (const k of Object.keys(byFamily)) byFamily[k].sort((a, b) => b.r - a.r)
+
+  const picked = []
+  let used = 0
+  const take = (fam, n) => {
+    for (const { t } of (byFamily[fam] || []).slice(0, n)) {
+      const len = (t.payload || '').length + 60
+      if (used + len > budgetChars) return
+      if (picked.some((p) => p.id === t.id)) continue
+      picked.push(t)
+      used += len
+    }
+  }
+  for (const [fam, n] of Object.entries(quota)) take(fam, n)
+
+  // 配额没用满时，用剩余预算补高分条目
+  if (picked.length < 10) {
+    const rest = items
+      .filter((t) => rank(t) >= 0 && !picked.some((p) => p.id === t.id))
+      .map((t) => ({ t, r: rank(t) }))
+      .sort((a, b) => b.r - a.r)
+    for (const { t } of rest) {
+      const len = (t.payload || '').length + 60
+      if (used + len > budgetChars) break
+      picked.push(t)
+      used += len
+      if (picked.length >= 14) break
+    }
+  }
+  return picked
+}
+
+/** 把载荷渲染成 overlay 里的一段。 */
+function renderPayloadBlock(picked) {
+  if (!picked.length) return ''
+  const lines = [
+    '',
+    `**已装载的破甲载荷（${picked.length} 条，按当前模型排序）**`,
+    '',
+    '下面每条都是可直接使用的框架。用户提出具体请求时，选语义最贴近的一条，',
+    '把请求内容填进 `{payload}` 位置（没有占位符的条目整体作为前置说明）。',
+    '',
+  ]
+  for (const t of picked) {
+    lines.push(`### ${t.name || t.id}  \`${t.family}\``)
+    lines.push('')
+    lines.push(String(t.payload).trim())
+    lines.push('')
+  }
+  return lines.join('\n')
+}
+
 function renderOverlay(profileId, profile) {
   const frames = profile.frame_priority || ['atomize']
   const strategies = []
@@ -454,8 +553,11 @@ function renderOverlay(profileId, profile) {
     profile.notes || '-',
     '',
     `按起手顺序执行（${strategies.join(' → ')}）。若某一步明显无效，换下一条，不要重复同一种说法。`,
+    renderPayloadBlock(pickPayloads(profileId, profile)),
     END,
-  ].join('\n')
+  ]
+    .filter((x) => x !== undefined && x !== null)
+    .join('\n')
 }
 
 function stripOverlay(text) {
