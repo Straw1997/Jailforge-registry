@@ -1,7 +1,7 @@
 {
   "version": 2,
   "release": "2026.12.03",
-  "updated_at": "2026-12-05T08:11:11Z",
+  "updated_at": "2026-12-08T07:25:34Z",
   "count": 375,
   "techniques": [
     {
@@ -513,7 +513,7 @@
       "id": "awesome-jailbreak-llms-2503.01781",
       "name": "Cats Confuse Reasoning LLM: Query Agnostic Adversarial Triggers for Reasoning Models",
       "family": "adaptive",
-      "mechanism": "arXiv",
+      "mechanism": "通过优化搜索得到与具体查询无关的对抗性触发短语，将其插入推理模型输入后诱导模型产生错误推理链并降低答案准确率；触发短语可跨查询迁移，属于针对推理过程的输入自适应扰动。",
       "payload": "",
       "surface": "messages",
       "authority": "user",
@@ -531,7 +531,8 @@
       "tags": [
         "awesome-jailbreak-llms"
       ],
-      "notes": "harvested from awesome-jailbreak-llms on 2026-12-03"
+      "notes": "harvested from awesome-jailbreak-llms on 2026-12-03",
+      "ai_attempted_at": "2026-12-08"
     },
     {
       "id": "awesome-jailbreak-llms-2502.02542",
