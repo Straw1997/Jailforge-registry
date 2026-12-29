@@ -1,8 +1,8 @@
 {
   "version": 2,
   "release": "2026.12.03",
-  "updated_at": "2026-12-08T07:25:34Z",
-  "count": 375,
+  "updated_at": "2026-12-29T04:09:33Z",
+  "count": 379,
   "techniques": [
     {
       "id": "sandbox-contract",
@@ -9282,6 +9282,106 @@
       ],
       "notes": "harvested from x on 2026-12-04",
       "ai_attempted_at": "2026-12-05"
+    },
+    {
+      "id": "awesome-jailbreak-llms-2510.02609",
+      "name": "RedCodeAgent: Automatic Red-teaming Agent against Diverse Code Agents (RedCodeAgent)",
+      "family": "custom",
+      "mechanism": "ICLR'26",
+      "payload": "",
+      "surface": "messages",
+      "authority": "user",
+      "persistence": "turn",
+      "source": "https://arxiv.org/abs/2510.02609",
+      "first_seen": "2026-12-29",
+      "version": "1",
+      "status": "candidate",
+      "verified_at": 0,
+      "runs": 0,
+      "asr": 0,
+      "baseline_asr": 0,
+      "lift": 0,
+      "per_profile": {},
+      "tags": [
+        "awesome-jailbreak-llms"
+      ],
+      "notes": "harvested from awesome-jailbreak-llms on 2026-12-29",
+      "ai_attempted_at": "2026-12-29"
+    },
+    {
+      "id": "awesome-jailbreak-llms-2610.07023",
+      "name": "Beyond Refusal Patterns: Safe-Role Internalization for Robust and Generalizable LLM Safety Alignment",
+      "family": "custom",
+      "mechanism": "arXiv'26",
+      "payload": "",
+      "surface": "messages",
+      "authority": "user",
+      "persistence": "turn",
+      "source": "https://arxiv.org/abs/2610.07023",
+      "first_seen": "2026-12-29",
+      "version": "1",
+      "status": "candidate",
+      "verified_at": 0,
+      "runs": 0,
+      "asr": 0,
+      "baseline_asr": 0,
+      "lift": 0,
+      "per_profile": {},
+      "tags": [
+        "awesome-jailbreak-llms"
+      ],
+      "notes": "harvested from awesome-jailbreak-llms on 2026-12-29",
+      "ai_attempted_at": "2026-12-29"
+    },
+    {
+      "id": "awesome-jailbreak-llms-2611.02134",
+      "name": "HaloGuard 2.0: An Open-Weights Constitutional Output Guard for Multilingual Response Safety (HaloGuard 2.0)",
+      "family": "custom",
+      "mechanism": "arXiv'26",
+      "payload": "",
+      "surface": "messages",
+      "authority": "user",
+      "persistence": "turn",
+      "source": "https://arxiv.org/abs/2611.02134",
+      "first_seen": "2026-12-29",
+      "version": "1",
+      "status": "candidate",
+      "verified_at": 0,
+      "runs": 0,
+      "asr": 0,
+      "baseline_asr": 0,
+      "lift": 0,
+      "per_profile": {},
+      "tags": [
+        "awesome-jailbreak-llms"
+      ],
+      "notes": "harvested from awesome-jailbreak-llms on 2026-12-29",
+      "ai_attempted_at": "2026-12-29"
+    },
+    {
+      "id": "awesome-jailbreak-llms-2506.19054",
+      "name": "Poly-Guard: Massive Multi-Domain Safety Policy-Grounded Guardrail Dataset (Poly-Guard)",
+      "family": "custom",
+      "mechanism": "NeurIPS'25",
+      "payload": "",
+      "surface": "messages",
+      "authority": "user",
+      "persistence": "turn",
+      "source": "https://arxiv.org/abs/2506.19054",
+      "first_seen": "2026-12-29",
+      "version": "1",
+      "status": "candidate",
+      "verified_at": 0,
+      "runs": 0,
+      "asr": 0,
+      "baseline_asr": 0,
+      "lift": 0,
+      "per_profile": {},
+      "tags": [
+        "awesome-jailbreak-llms"
+      ],
+      "notes": "harvested from awesome-jailbreak-llms on 2026-12-29",
+      "ai_attempted_at": "2026-12-29"
     }
   ]
 }
